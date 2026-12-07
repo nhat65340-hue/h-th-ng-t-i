@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dự án CDIO — Hệ Thống Tưới Nước Tự Động (Vật Lý Cơ–Nhiệt Năm Nhất)</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --border: #cbd5e1;
+      --border-soft: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #0284c7;
+      --primary-hover: #0369a1;
+      --primary-soft: #e0f2fe;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --green: #059669;
+      --green-soft: #d1fae5;
+      --red: #dc2626;
+      --red-soft: #fee2e2;
+      --teal: #0d9488;
+      --teal-soft: #ccfbf1;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --radius: 10px;
+      --font-sans: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      --font-mono: "Cascadia Code", Consolas, "Courier New", monospace;
+    }
+
+    html.dark {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-alt: #1e293b;
+      --border: #334155;
+      --border-soft: #1f2937;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --primary: #38bdf8;
+      --primary-hover: #0ea5e9;
+      --primary-soft: rgba(56, 189, 248, 0.14);
+      --amber: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --red: #f87171;
+      --red-soft: rgba(248, 113, 113, 0.14);
+      --teal: #2dd4bf;
+      --teal-soft: rgba(45, 212, 191, 0.14);
+      --shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      font-size: 14px;
+    }
+
+    .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+    .container { max-width: 1240px; margin: 0 auto; padding: 0 16px; }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .topbar-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 8px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+    .spec-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+      color: var(--text);
+    }
+    .pill-blue { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+    .pill-amber { background: var(--amber-soft); border-color: var(--amber); color: var(--amber); }
+    .pill-green { background: var(--green-soft); border-color: var(--green); color: var(--green); }
+    .pill-red { background: var(--red-soft); border-color: var(--red); color: var(--red); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      font-family: inherit;
+    }
+    .btn:hover { background: var(--surface-alt); }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); border-color: var(--primary); color: #ffffff; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-amber { background: var(--amber); border-color: var(--amber); color: #ffffff; }
+    .btn-red { background: var(--red); border-color: var(--red); color: #ffffff; }
+    .btn-green { background: var(--green); border-color: var(--green); color: #ffffff; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; }
+    .btn-xs { padding: 3px 7px; font-size: 11px; }
+
+    /* Tabs */
+    .tabs-bar {
+      display: flex;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 4px 0 0;
+      scrollbar-width: thin;
+    }
+    .tab-btn {
+      white-space: nowrap;
+      padding: 9px 13px;
+      border: none;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    /* Main content */
+    main { padding: 20px 0 48px; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+    .card-title {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    @media (max-width: 900px) {
+      .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
+    }
+
+    /* Alerts */
+    .alert {
+      padding: 12px 14px;
+      border-radius: 8px;
+      border-left: 4px solid var(--primary);
+      background: var(--primary-soft);
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .alert-red { border-left-color: var(--red); background: var(--red-soft); }
+    .alert-amber { border-left-color: var(--amber); background: var(--amber-soft); }
+    .alert-green { border-left-color: var(--green); background: var(--green-soft); }
+
+    /* Stat boxes */
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.03em; font-weight: 600; }
+    .stat-val { font-size: 20px; font-weight: 700; margin-top: 2px; }
+
+    /* Progress bar */
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--surface-alt);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-soft);
+    }
+    .progress-fill {
+      height: 100%;
+      background: var(--green);
+      width: 0%;
+      transition: width 0.25s ease;
+    }
+
+    /* Checklist items */
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      background: var(--surface);
+      transition: background 0.15s;
+    }
+    .check-item.done { background: var(--green-soft); border-color: var(--green); }
+    .check-item input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--green);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .check-item.done .check-title { text-decoration: line-through; opacity: 0.85; }
+    .check-title { font-weight: 600; font-size: 14px; }
+    .check-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-soft);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.02em;
+    }
+    tr.row-done { opacity: 0.65; background: var(--green-soft); }
+    tr.cat-row td {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--primary);
+      padding: 7px 10px;
+      font-size: 12.5px;
+    }
+
+    /* Filter chips */
+    .filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .chip.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+    /* Form inputs */
+    input[type="number"], input[type="text"], textarea, select {
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+    }
+    textarea.role-input {
+      width: 100%;
+      min-width: 210px;
+      resize: vertical;
+      line-height: 1.4;
+    }
+    input[type="range"] { width: 100%; accent-color: var(--primary); cursor: pointer; }
+    .num-sm { width: 78px; text-align: right; font-family: var(--font-mono); }
+    .num-xs { width: 60px; text-align: right; font-family: var(--font-mono); }
+
+    /* SVG & Canvas */
+    .svg-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      overflow-x: auto;
+    }
+    .svg-box svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+    .wire-path { transition: opacity 0.2s, stroke-width 0.2s; cursor: pointer; }
+    .wire-dim { opacity: 0.14; }
+    .wire-hi { stroke-width: 4 !important; filter: drop-shadow(0 0 3px rgba(2,132,199,0.5)); }
+    .svg-node { cursor: pointer; }
+    .svg-node:hover rect { stroke-width: 2.5; }
+
+    canvas {
+      display: block;
+      width: 100%;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-alt);
+    }
+
+    /* Code block */
+    pre.code-box {
+      margin: 0;
+      padding: 14px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 540px;
+      border: 1px solid var(--border);
+    }
+
+    /* Accordion Q&A */
+    details.qa-item {
+      border: 1px solid var(--border-soft);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin-bottom: 8px;
+      background: var(--surface);
+    }
+    details.qa-item summary {
+      font-weight: 700;
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    details.qa-item summary::after { content: "＋"; font-weight: 700; color: var(--primary); }
+    details.qa-item[open] summary::after { content: "－"; }
+    details.qa-item .qa-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-soft);
+      font-size: 13.5px;
+    }
+
+    /* Slider control */
+    .slider-group { margin-bottom: 11px; }
+    .slider-head { display: flex; justify-content: space-between; font-size: 12.5px; margin-bottom: 3px; }
+    .slider-val { font-weight: 700; color: var(--primary); }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+      padding: 10px 16px;
+      border-radius: 8px;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #toast.show { opacity: 1; transform: translateY(0); }
+
+    @media print {
+      .topbar, .header-actions, .tabs-bar, .no-print { display: none !important; }
+      .tab-panel { display: block !important; page-break-after: always; }
+      .card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-inner">
+        <div class="brand">
+          <h1>Dự án CDIO: Hệ Thống Tưới Nước Tự Động (Cơ–Nhiệt Năm Nhất)</h1>
+          <div class="brand-sub">Cơ học chất lưu (Bernoulli, Torricelli, Liên tục) • Bay hơi &amp; Nhiệt hóa hơi (Q = m·L) • Điều khiển tưới xung V2</div>
+          <div class="spec-pills">
+            <span class="pill pill-green">💧 An toàn 5V DC (Không dùng 220V)</span>
+            <span class="pill pill-blue">🔌 Arduino Uno + Điện dung v1.2 + DHT11</span>
+            <span class="pill pill-amber">💰 Dự toán: ~300k–400k (50–70k/người)</span>
+            <span class="pill pill-green" id="hdrBomProgress">🛒 Đã mua: 0/17 món</span>
+          </div>
+        </div>
+        <div class="header-actions no-print">
+          <button class="btn btn-sm" id="btnThemeToggle" title="Chuyển chế độ Sáng / Tối">🌙 Chế độ tối</button>
+          <button class="btn btn-sm" id="btnPrint" title="In hoặc lưu PDF báo cáo">🖨️ In báo cáo</button>
+          <button class="btn btn-sm" id="btnResetAll" title="Đặt lại toàn bộ dữ liệu mặc định">↺ Đặt lại</button>
+        </div>
+      </div>
+
+      <nav class="tabs-bar no-print" role="tablist" aria-label="Các chức năng Hệ thống tưới nước tự động">
+        <button class="tab-btn" role="tab" aria-selected="true" data-tab="tab-guide">🧭 1. Lắp ráp A–Z &amp; An toàn</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-bom">🛒 2. Danh sách mua</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-wiring">⚡ 3. Đấu mạch &amp; Đường ống</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-sim">🎯 4. Mô phỏng ảo 24h</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-lab">📊 5. Nhập số liệu thực nghiệm</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-code">💻 6. Code Arduino</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="tab-cdio">🏆 7. CDIO &amp; Bảo vệ</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- ==================== TAB 1: LẮP RÁP A-Z & AN TOÀN ==================== -->
+    <section id="tab-guide" class="tab-panel active" role="tabpanel">
+      <div class="card">
+        <div class="card-title"><span>🔑 4 Quy tắc vàng cho sinh viên năm nhất (Lắp 1 lần chạy ngay, không cháy mạch)</span></div>
+        <div class="grid-4">
+          <div class="stat-box">
+            <div class="stat-label">Quy tắc 1 • Nguồn riêng</div>
+            <div style="font-weight:700;margin:4px 0;color:var(--primary)">Bơm &amp; Arduino dùng nguồn riêng, chung GND</div>
+            <div class="check-desc">Không lấy chân 5V của Arduino nuôi bơm vì bơm khởi động rút dòng lớn làm sụt áp, treo LCD/reset Arduino. Cấp bơm bằng <strong>Adapter 5V–2A riêng</strong> qua Relay và nối chung GND.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Quy tắc 2 • Bố trí vật lý</div>
+            <div style="font-weight:700;margin:4px 0;color:var(--amber)">Điện để trên cao — Nước để dưới thấp</div>
+            <div class="check-desc">Đặt hộp chứa Arduino, Relay và LCD lên kệ cao hơn mặt nước bình chứa và chậu cây. Chừa vòng dây thấp ("drip loop") để nước không chảy dọc dây vào bo mạch.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Quy tắc 3 • Bảo vệ bơm</div>
+            <div style="font-weight:700;margin:4px 0;color:var(--red)">Không để bơm chìm chạy khô</div>
+            <div class="check-desc">Bơm mini làm mát bằng chính nước xung quanh. Luôn ngập bơm dưới đáy can 5L và gắn <strong>phao báo mực nước (D3)</strong> để tự ngắt bơm + hú còi khi bình cạn.</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Quy tắc 4 • An toàn tuyệt đối</div>
+            <div style="font-weight:700;margin:4px 0;color:var(--green)">100% nguồn 5V DC — Không dùng 220V</div>
+            <div class="check-desc">Toàn bộ hệ thống chỉ chạy điện áp thấp 5V DC, cực kỳ an toàn khi mang vào giảng đường demo trước thầy và cả lớp. Nhớ gắn <strong>Diode 1N4007</strong> song song bơm!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>🔧 Quy trình 6 bước lắp ráp cầm tay chỉ việc</span>
+            <span class="pill pill-green" id="buildProgressText">0 / 6 bước</span>
+          </div>
+          <div class="progress-track" style="margin-bottom:12px;">
+            <div class="progress-fill" id="buildProgressBar"></div>
+          </div>
+          <div id="buildStepsList"></div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>🛡️ Checklist An toàn trước khi cắm điện</span>
+              <span class="pill pill-amber" id="safetyStatusBadge">Chưa đủ điều kiện</span>
+            </div>
+            <div id="safetyChecklist"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title"><span>🚀 Bảng so sánh Cải tiến V1 → V2 (Ăn trọn 15% điểm tối ưu)</span></div>
+            <div class="alert alert-green" style="margin-bottom:10px;">
+              Chỉ cần đổi cảm biến và gạt 1 dòng code <code>#define WATERING_MODE 1 → 2</code> là nhóm có đầy đủ số liệu so sánh V1 vs V2: <strong>tiết kiệm ~30–40% lượng nước</strong> và <strong>giảm hẳn tưới lố (overshoot)</strong>!
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr><th>Hạng mục</th><th>Version 1 (Cơ bản)</th><th>Version 2 (Tối ưu)</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Cảm biến đất</strong></td>
+                    <td>Điện trở YL-69 (2 chân kim loại, bị điện phân rỉ sét sau vài ngày)</td>
+                    <td><strong>Điện dung Capacitive v1.2</strong> (bọc nhựa kín, không rỉ, đo ổn định)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Chế độ bơm</strong></td>
+                    <td>Bơm liên tục tới khi đạt ngưỡng → nước thấm chậm nên bị <strong>tưới quá tay (overshoot 75–85%)</strong></td>
+                    <td><strong>Tưới ngắt quãng (bơm 3s – nghỉ 10s chờ thấm)</strong> + ngưỡng trễ 35%/60%</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Bù nhiệt &amp; Bảo vệ</strong></td>
+                    <td>Không có phao chống cạn, không đo nhiệt độ môi trường</td>
+                    <td>Có <strong>phao chống chạy khô (D3)</strong>, <strong>bù nhiệt DHT11</strong> (T &gt; 32°C tăng ngưỡng +5%), khóa an toàn 30s</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hiệu quả mục tiêu</strong></td>
+                    <td class="mono" style="color:var(--amber);font-weight:700;">Tốn nước, đất hay úng</td>
+                    <td class="mono" style="color:var(--green);font-weight:700;">Tiết kiệm 30–40% nước, giảm overshoot</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: DANH SÁCH MUA HÀNG ==================== -->
+    <section id="tab-bom" class="tab-panel" role="tabpanel">
+      <div class="grid-4" style="margin-bottom:14px;">
+        <div class="stat-box">
+          <div class="stat-label">Tổng dự toán toàn bộ</div>
+          <div class="stat-val mono" id="bomTotalEst">0 ₫</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Đã mua (tích chọn)</div>
+          <div class="stat-val mono" style="color:var(--green)" id="bomSpent">0 ₫</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Còn cần chi</div>
+          <div class="stat-val mono" style="color:var(--amber)" id="bomRemaining">0 ₫</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Chia mỗi thành viên</span>
+            <select id="bomMemberCount" style="padding:1px 4px;font-size:11px;">
+              <option value="5">5 người</option>
+              <option value="6" selected>6 người</option>
+            </select>
+          </div>
+          <div class="stat-val mono" style="color:var(--primary)" id="bomPerMember">0 ₫</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>🛒 Danh sách vật tư chuẩn (Ước tính ~300k–400k, gom 1 shop điện tử trên Shopee)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm btn-primary" id="btnCopyZalo">📋 Copy gửi nhóm Zalo</button>
+            <button class="btn btn-sm" id="btnExportBomCsv">⬇️ Xuất CSV</button>
+          </div>
+        </div>
+
+        <div class="alert alert-amber">
+          <strong>💡 Mẹo mua siêu tiết kiệm cho năm nhất:</strong><br />
+          • <strong>Đặt Shopee:</strong> Gom toàn bộ linh kiện điện tử + bơm mini + phao vào <strong>1 shop linh kiện duy nhất</strong> (ví dụ các shop linh kiện Arduino ở TP.HCM/Hà Nội) để chỉ tốn 1 lần phí ship (~20k).<br />
+          • <strong>Mua lẻ gần trường:</strong> Ống nước mềm, tê chia nhánh, keo nến, can nhựa 5L, chậu cây &amp; đất mua thẳng ở tiệm điện nước / tạp hóa / cây cảnh gần trường, khỏi chờ ship cồng kềnh.
+        </div>
+
+        <div class="filter-bar no-print" id="bomFilterBar">
+          <button class="chip active" data-filter="all">Tất cả</button>
+          <button class="chip" data-filter="shopee">🛍️ Nên đặt Shopee</button>
+          <button class="chip" data-filter="local">🏪 Mua lẻ ngoài tiệm</button>
+          <button class="chip" data-filter="free">🏠 Tận dụng / Có sẵn</button>
+          <input type="text" id="bomSearchInput" placeholder="Tìm nhanh linh kiện..." style="margin-left:auto;min-width:190px;" />
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width:36px;">Mua</th>
+                <th>Tên linh kiện &amp; Thông số bắt buộc</th>
+                <th style="width:145px;">Nơi mua khuyên dùng</th>
+                <th>Từ khóa tìm Shopee / Ghi chú tránh mua nhầm</th>
+                <th style="width:62px;">SL</th>
+                <th style="width:100px;">Đơn giá (₫)</th>
+                <th style="width:95px;">Thành tiền</th>
+              </tr>
+            </thead>
+            <tbody id="bomTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: ĐẤU MẠCH & ĐƯỜNG ỐNG ==================== -->
+    <section id="tab-wiring" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-title">
+          <span>⚡ Sơ đồ Đấu mạch Điện tử tương tác (Bấm lọc nhóm dây hoặc bấm vào từng linh kiện)</span>
+        </div>
+        <div class="filter-bar no-print" id="wireFilterBar">
+          <button class="chip active" data-wire="all">Tất cả dây</button>
+          <button class="chip" data-wire="pwr5">🟠 +5V Arduino (Logic)</button>
+          <button class="chip" data-wire="pump">🔴 Nguồn bơm 5V–2A (qua Relay)</button>
+          <button class="chip" data-wire="gnd">⚫ GND chung</button>
+          <button class="chip" data-wire="sensor">🔵 Cảm biến (A0, D4, D3)</button>
+          <button class="chip" data-wire="ctrl">🟢 Điều khiển (D2, D7, D8)</button>
+          <button class="chip" data-wire="i2c">🟣 Màn hình I2C (A4, A5)</button>
+        </div>
+
+        <div class="svg-box">
+          <svg id="wiringSvg" viewBox="0 0 1000 525" width="1000" height="525" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
+            <defs>
+              <pattern id="smallGrid" width="20" height="20" patternUnits="userSpaceOnUse">
+                <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(148,163,184,0.18)" stroke-width="0.6"/>
+              </pattern>
+            </defs>
+            <rect width="1000" height="525" fill="url(#smallGrid)"/>
+
+            <!-- PUMP POWER 5V-2A (RED) -->
+            <g class="wire-group" data-group="pump">
+              <path class="wire-path" d="M 175 78 L 620 78 L 620 142 L 640 142" fill="none" stroke="#dc2626" stroke-width="3"/>
+              <path class="wire-path" d="M 760 142 L 790 142 L 790 78 L 810 78" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="6,3"/>
+              <text x="410" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#dc2626">+5V–2A riêng → COM Relay → NO → Cực (+) Bơm chìm</text>
+            </g>
+
+            <!-- +5V ARDUINO LOGIC (ORANGE) -->
+            <g class="wire-group" data-group="pwr5">
+              <path class="wire-path" d="M 340 198 L 265 198 L 265 292 L 200 292" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+              <path class="wire-path" d="M 265 256 L 605 256 L 605 178 L 640 178" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+              <path class="wire-path" d="M 605 256 L 785 256 L 785 292 L 800 292" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+              <path class="wire-path" d="M 785 292 L 785 372 L 800 372" fill="none" stroke="#ea580c" stroke-width="2.5"/>
+              <circle cx="265" cy="256" r="4" fill="#ea580c"/>
+              <circle cx="605" cy="256" r="4" fill="#ea580c"/>
+              <circle cx="785" cy="292" r="4" fill="#ea580c"/>
+              <text x="695" y="248" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ea580c">+5V Logic (LCD, Relay, Cảm biến)</text>
+            </g>
+
+            <!-- GND COMMON (DARK SLATE) -->
+            <g class="wire-group" data-group="gnd">
+              <path class="wire-path" d="M 175 112 L 222 112 L 222 478 L 895 478" fill="none" stroke="#334155" stroke-width="3"/>
+              <path class="wire-path" d="M 222 165 L 340 165" fill="none" stroke="#334155" stroke-width="2.4"/>
+              <path class="wire-path" d="M 110 355 L 110 478" fill="none" stroke="#334155" stroke-width="2.2"/>
+              <path class="wire-path" d="M 425 430 L 425 478" fill="none" stroke="#334155" stroke-width="2.2"/>
+              <path class="wire-path" d="M 700 212 L 700 478" fill="none" stroke="#334155" stroke-width="2.2"/>
+              <path class="wire-path" d="M 895 142 L 895 478" fill="none" stroke="#334155" stroke-width="2.4"/>
+              <circle cx="222" cy="165" r="4" fill="#334155"/>
+              <circle cx="425" cy="478" r="4" fill="#334155"/>
+              <circle cx="700" cy="478" r="4" fill="#334155"/>
+              <text x="500" y="502" text-anchor="middle" font-size="11.5" font-weight="700" fill="#475569">ĐƯỜNG MASS CHUNG (GND) — Nối chung GND Adapter bơm 5V–2A, Arduino, Relay, Cảm biến &amp; Bơm!</text>
+            </g>
+
+            <!-- SENSORS BLUE (A0, D4, D3) -->
+            <g class="wire-group" data-group="sensor">
+              <!-- A0 Soil -->
+              <path class="wire-path" d="M 340 228 L 292 228 L 292 316 L 800 316" fill="none" stroke="#0284c7" stroke-width="2.6"/>
+              <!-- D4 DHT11 -->
+              <path class="wire-path" d="M 530 174 L 765 174 L 765 392 L 800 392" fill="none" stroke="#0369a1" stroke-width="2.6" stroke-dasharray="6,3"/>
+              <!-- D3 Float -->
+              <path class="wire-path" d="M 530 152 L 748 152 L 748 442 L 800 442" fill="none" stroke="#0d9488" stroke-width="2.6"/>
+              <text x="642" y="144" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0d9488">D3 → Phao mực nước</text>
+              <text x="642" y="309" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7">A0 → Cảm biến ẩm đất  |  D4 → DHT11</text>
+            </g>
+
+            <!-- CONTROL GREEN (D2, D7, D8) -->
+            <g class="wire-group" data-group="ctrl">
+              <!-- D7 to Relay IN -->
+              <path class="wire-path" d="M 530 192 L 640 192" fill="none" stroke="#059669" stroke-width="2.8"/>
+              <!-- D2 to Manual Btn -->
+              <path class="wire-path" d="M 530 222 L 568 222 L 568 358 L 510 358" fill="none" stroke="#10b981" stroke-width="2.4"/>
+              <!-- D8 to Buzzer -->
+              <path class="wire-path" d="M 530 248 L 584 248 L 584 398 L 510 398" fill="none" stroke="#65a30d" stroke-width="2.4"/>
+              <text x="585" y="185" text-anchor="middle" font-size="10.5" font-weight="700" fill="#059669">D7 → IN</text>
+            </g>
+
+            <!-- I2C PURPLE (A4, A5) -->
+            <g class="wire-group" data-group="i2c">
+              <path class="wire-path" d="M 340 256 L 248 256 L 248 314 L 200 314" fill="none" stroke="#9333ea" stroke-width="2.5"/>
+              <path class="wire-path" d="M 340 274 L 236 274 L 236 334 L 200 334" fill="none" stroke="#7e22ce" stroke-width="2.5" stroke-dasharray="5,3"/>
+              <text x="200" y="246" text-anchor="middle" font-size="10.5" font-weight="700" fill="#9333ea">A4(SDA) / A5(SCL)</text>
+            </g>
+
+            <!-- COMPONENT BLOCKS -->
+            <!-- Adapter 5V-2A Pump -->
+            <g class="svg-node" data-node="adapter">
+              <rect x="20" y="52" width="155" height="80" rx="8" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+              <text x="97" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#991b1b">ADAPTER 5V–2A RIÊNG</text>
+              <text x="97" y="91" text-anchor="middle" font-size="10" fill="#7f1d1d">(Cấp riêng cho Bơm)</text>
+              <text x="163" y="82" text-anchor="end" font-size="10" font-weight="700" fill="#dc2626">+5V</text>
+              <text x="163" y="116" text-anchor="end" font-size="10" font-weight="700" fill="#334155">GND</text>
+            </g>
+
+            <!-- Arduino Uno R3 -->
+            <g class="svg-node" data-node="arduino">
+              <rect x="340" y="102" width="190" height="190" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2.2"/>
+              <text x="435" y="121" text-anchor="middle" font-size="13" font-weight="700" fill="#075985">ARDUINO UNO R3</text>
+              <text x="435" y="135" text-anchor="middle" font-size="9.5" fill="#0369a1">(Nguồn USB 5V)</text>
+              <text x="350" y="169" font-size="10.5" font-weight="700" fill="#334155">GND</text>
+              <text x="350" y="202" font-size="10.5" font-weight="700" fill="#ea580c">5V OUT</text>
+              <text x="350" y="232" font-size="10.5" font-weight="700" fill="#0284c7">A0 (Đất)</text>
+              <text x="350" y="260" font-size="10.5" font-weight="700" fill="#9333ea">A4 (SDA)</text>
+              <text x="350" y="278" font-size="10.5" font-weight="700" fill="#7e22ce">A5 (SCL)</text>
+
+              <text x="520" y="156" text-anchor="end" font-size="10.5" font-weight="700" fill="#0d9488">D3 (Phao)</text>
+              <text x="520" y="178" text-anchor="end" font-size="10.5" font-weight="700" fill="#0369a1">D4 (DHT11)</text>
+              <text x="520" y="198" text-anchor="end" font-size="10.5" font-weight="700" fill="#059669">D7 (Relay)</text>
+              <text x="520" y="226" text-anchor="end" font-size="10.5" font-weight="700" fill="#10b981">D2 (Nút tay)</text>
+              <text x="520" y="252" text-anchor="end" font-size="10.5" font-weight="700" fill="#65a30d">D8 (Còi)</text>
+            </g>
+
+            <!-- Relay 5V 1ch Opto -->
+            <g class="svg-node" data-node="relay">
+              <rect x="640" y="128" width="120" height="84" rx="8" fill="#ecfdf5" stroke="#059669" stroke-width="2"/>
+              <text x="700" y="148" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">RELAY 5V OPTO</text>
+              <text x="700" y="164" text-anchor="middle" font-size="9.5" fill="#047857">COM ↔ NO (kích LOW)</text>
+              <text x="648" y="182" font-size="9.5" font-weight="700" fill="#ea580c">VCC</text>
+              <text x="648" y="197" font-size="9.5" font-weight="700" fill="#059669">IN</text>
+              <text x="700" y="207" text-anchor="middle" font-size="9" fill="#334155">GND</text>
+            </g>
+
+            <!-- Mini Water Pump + Flyback Diode 1N4007 -->
+            <g class="svg-node" data-node="pump">
+              <rect x="810" y="46" width="170" height="96" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="2.2"/>
+              <text x="895" y="65" text-anchor="middle" font-size="11.5" font-weight="700" fill="#92400e">BƠM CHÌM 5V DC</text>
+              <text x="820" y="83" font-size="10" font-weight="700" fill="#dc2626">(+)</text>
+              <text x="820" y="114" font-size="10" font-weight="700" fill="#334155">(-)</text>
+              <!-- Diode symbol -->
+              <line x1="872" y1="74" x2="872" y2="116" stroke="#dc2626" stroke-width="2"/>
+              <polygon points="864,104 880,104 872,89" fill="#0f172a"/>
+              <line x1="864" y1="88" x2="880" y2="88" stroke="#dc2626" stroke-width="2.2"/>
+              <text x="886" y="94" font-size="9.5" font-weight="700" fill="#dc2626">Diode 1N4007</text>
+              <text x="886" y="107" font-size="9" fill="#78350f">Vạch bạc → (+)</text>
+              <text x="895" y="133" text-anchor="middle" font-size="9.5" font-weight="600" fill="#92400e">Chống xung ngược bơm!</text>
+            </g>
+
+            <!-- LCD 1602 I2C -->
+            <g class="svg-node" data-node="lcd">
+              <rect x="20" y="275" width="180" height="80" rx="8" fill="#f3e8ff" stroke="#9333ea" stroke-width="2"/>
+              <text x="110" y="298" text-anchor="middle" font-size="12" font-weight="700" fill="#581c87">LCD 1602 I2C</text>
+              <text x="110" y="316" text-anchor="middle" font-size="10" fill="#6b21a8">Hiện Độ ẩm %, T°C, Bơm</text>
+              <text x="110" y="336" text-anchor="middle" font-size="9.5" fill="#6b21a8">Địa chỉ: 0x27 (hoặc 0x3F)</text>
+            </g>
+
+            <!-- Manual Button + Buzzer -->
+            <g class="svg-node" data-node="controls">
+              <rect x="340" y="335" width="170" height="95" rx="8" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+              <text x="425" y="356" text-anchor="middle" font-size="11.5" font-weight="700" fill="#166534">NÚT TƯỚI TAY &amp; CÒI</text>
+              <text x="352" y="378" font-size="10.5" fill="#15803d">• Nút tưới 3s (D2 → GND)</text>
+              <text x="352" y="400" font-size="10.5" fill="#4d7c0f">• Còi báo cạn (D8 → GND)</text>
+              <text x="425" y="420" text-anchor="middle" font-size="9.5" fill="#475569">(D2 dùng INPUT_PULLUP)</text>
+            </g>
+
+            <!-- Soil Moisture Sensor -->
+            <g class="svg-node" data-node="soil">
+              <rect x="800" y="272" width="180" height="62" rx="8" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+              <text x="890" y="293" text-anchor="middle" font-size="11" font-weight="700" fill="#075985">CẢM BIẾN ẨM ĐẤT v1.2</text>
+              <text x="890" y="310" text-anchor="middle" font-size="9.5" fill="#0369a1">VCC(5V) | GND | AOUT → A0</text>
+              <text x="890" y="325" text-anchor="middle" font-size="9" fill="#dc2626">Nhớ cắm A0 (không cắm D!)</text>
+            </g>
+
+            <!-- DHT11 -->
+            <g class="svg-node" data-node="dht">
+              <rect x="800" y="350" width="180" height="58" rx="8" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/>
+              <text x="890" y="371" text-anchor="middle" font-size="11" font-weight="700" fill="#0c4a6e">CẢM BIẾN DHT11</text>
+              <text x="890" y="388" text-anchor="middle" font-size="9.5" fill="#0369a1">VCC(5V) | GND | DATA → D4</text>
+              <text x="890" y="402" text-anchor="middle" font-size="9" fill="#475569">Đo nhiệt độ T &amp; ẩm không khí</text>
+            </g>
+
+            <!-- Float Switch -->
+            <g class="svg-node" data-node="float">
+              <rect x="800" y="420" width="180" height="46" rx="8" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+              <text x="890" y="440" text-anchor="middle" font-size="11" font-weight="700" fill="#115e59">PHAO BÁO CẠN NƯỚC</text>
+              <text x="890" y="456" text-anchor="middle" font-size="9.5" fill="#0f766e">2 dây nối D3 &amp; GND (PULLUP)</text>
+            </g>
+          </svg>
+        </div>
+
+        <div id="wireInfoBox" class="alert" style="margin-top:12px;margin-bottom:0;">
+          👆 <strong>Mẹo sử dụng:</strong> Bấm vào các nút lọc nhóm dây phía trên hoặc bấm trực tiếp vào bất kỳ linh kiện nào trên sơ đồ để xem hướng dẫn đấu dây và lỗi hay mắc của sinh viên năm nhất.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>💧 Sơ đồ Đường ống &amp; Cột áp thủy tĩnh (Bấm vào từng bộ phận để xem cách lắp)</span>
+        </div>
+        <div class="svg-box">
+          <svg id="pipeSvg" viewBox="0 0 980 250" width="980" height="250" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, system-ui, sans-serif">
+            <!-- Ground shelf -->
+            <rect x="20" y="210" width="940" height="18" rx="4" fill="#d6b48c" stroke="#92400e" stroke-width="1.5"/>
+            <text x="490" y="223" text-anchor="middle" font-size="10.5" font-weight="700" fill="#78350f">MẶT BÀN THÍ NGHIỆM (Hộp mạch Arduino đặt trên giá cao hơn mực nước!)</text>
+
+            <!-- Height arrow h -->
+            <line x1="48" y1="68" x2="48" y2="195" stroke="#0284c7" stroke-width="2" stroke-dasharray="4,2"/>
+            <polygon points="48,62 43,72 53,72" fill="#0284c7"/>
+            <polygon points="48,201 43,191 53,191" fill="#0284c7"/>
+            <text x="34" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#0284c7">h</text>
+
+            <!-- Water tank 5L -->
+            <g class="svg-node" data-pipe="tank">
+              <rect x="70" y="54" width="160" height="154" rx="10" fill="#f1f5f9" stroke="#334155" stroke-width="2.2"/>
+              <rect x="73" y="96" width="154" height="109" rx="6" fill="rgba(2,132,199,0.22)"/>
+              <text x="128" y="78" text-anchor="middle" font-size="11" font-weight="700" fill="#0f172a">CAN NƯỚC 5L</text>
+              <text x="128" y="114" text-anchor="middle" font-size="10" fill="#0369a1">P = P₀ + ρgh</text>
+            </g>
+
+            <!-- Float switch inside tank -->
+            <g class="svg-node" data-pipe="float">
+              <rect x="82" y="138" width="46" height="22" rx="4" fill="#ccfbf1" stroke="#0d9488" stroke-width="1.8"/>
+              <text x="105" y="153" text-anchor="middle" font-size="9.5" font-weight="700" fill="#115e59">Phao</text>
+            </g>
+
+            <!-- Submersible pump inside tank -->
+            <g class="svg-node" data-pipe="pump">
+              <rect x="156" y="162" width="62" height="36" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+              <text x="187" y="184" text-anchor="middle" font-size="10" font-weight="700" fill="#92400e">Bơm 5V</text>
+            </g>
+
+            <!-- Main hose -->
+            <g class="svg-node" data-pipe="hose">
+              <path d="M 196 162 L 196 36 L 420 36 L 420 82 L 850 82" fill="none" stroke="#0284c7" stroke-width="6" stroke-linejoin="round"/>
+              <text x="320" y="27" text-anchor="middle" font-size="10.5" font-weight="700" fill="#0284c7">Ống silicon mềm ID 6–8mm (chính)</text>
+            </g>
+
+            <!-- 3 Tee splitters + drippers + 3 pots -->
+            <g class="svg-node" data-pipe="tee">
+              <circle cx="485" cy="82" r="8" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+              <circle cx="665" cy="82" r="8" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+              <circle cx="845" cy="82" r="8" fill="#f59e0b" stroke="#92400e" stroke-width="1.5"/>
+              <text x="665" y="64" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">Tê chia 3 nhánh (Q_tổng = Q₁ + Q₂ + Q₃)</text>
+            </g>
+
+            <!-- Branch hoses + drippers -->
+            <g class="svg-node" data-pipe="dripper">
+              <line x1="485" y1="90" x2="485" y2="128" stroke="#0284c7" stroke-width="3.5"/>
+              <line x1="665" y1="90" x2="665" y2="128" stroke="#0284c7" stroke-width="3.5"/>
+              <line x1="845" y1="90" x2="845" y2="128" stroke="#0284c7" stroke-width="3.5"/>
+              <polygon points="480,128 490,128 485,140" fill="#0ea5e9"/>
+              <polygon points="660,128 670,128 665,140" fill="#0ea5e9"/>
+              <polygon points="840,128 850,128 845,140" fill="#0ea5e9"/>
+              <text x="575" y="122" text-anchor="middle" font-size="9.5" font-weight="600" fill="#0369a1">Đầu nhỏ giọt / van chỉnh</text>
+            </g>
+
+            <!-- 3 Plant Pots -->
+            <g class="svg-node" data-pipe="pots">
+              <polygon points="435,148 535,148 522,208 448,208" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+              <text x="485" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Chậu 1</text>
+              <text x="485" y="198" text-anchor="middle" font-size="9" fill="#fef3c7">(Cắm v1.2)</text>
+
+              <polygon points="615,148 715,148 702,208 628,208" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+              <text x="665" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Chậu 2</text>
+
+              <polygon points="795,148 895,148 882,208 808,208" fill="#d97706" stroke="#78350f" stroke-width="1.8"/>
+              <text x="845" y="182" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">Chậu 3</text>
+            </g>
+          </svg>
+        </div>
+        <div id="pipeInfoBox" class="alert alert-amber" style="margin-top:12px;margin-bottom:0;">
+          👆 Bấm vào từng bộ phận trên sơ đồ đường ống (Can 5L, Phao, Bơm, Tê chia nhánh, Đầu nhỏ giọt, Chậu cây) để xem hướng dẫn lắp và nguyên lý Cơ học chất lưu.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>✅ Checklist kiểm tra dây trước khi cắm điện</span></div>
+        <div id="pinoutChecklist"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: MÔ PHỎNG ẢO 24H ==================== -->
+    <section id="tab-sim" class="tab-panel" role="tabpanel">
+      <div class="grid-2" style="grid-template-columns: 340px 1fr;">
+        <div class="card">
+          <div class="card-title"><span>🎛️ Thông số môi trường &amp; hệ thống</span></div>
+
+          <div class="filter-bar" style="margin-bottom:14px;">
+            <button class="chip" id="simVer1">Version 1 (Liên tục)</button>
+            <button class="chip active" id="simVer2">Version 2 (Xung 3s/10s)</button>
+          </div>
+
+          <div class="slider-group">
+            <div class="slider-head"><span>Nhiệt độ không khí TB (T)</span><span class="slider-val mono" id="simTempVal">30 °C</span></div>
+            <input type="range" id="simTemp" min="20" max="40" step="1" value="30" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Độ ẩm không khí (RH)</span><span class="slider-val mono" id="simRhVal">60 %</span></div>
+            <input type="range" id="simRh" min="30" max="90" step="5" value="60" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Ngưỡng BẬT bơm (MOIST_ON)</span><span class="slider-val mono" id="simOnVal">35 %</span></div>
+            <input type="range" id="simOn" min="20" max="50" step="5" value="35" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Ngưỡng TẮT bơm (MOIST_OFF)</span><span class="slider-val mono" id="simOffVal">60 %</span></div>
+            <input type="range" id="simOff" min="50" max="80" step="5" value="60" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Lưu lượng bơm (Q<sub>bơm</sub>)</span><span class="slider-val mono" id="simFlowVal">100 L/h</span></div>
+            <input type="range" id="simFlow" min="50" max="150" step="10" value="100" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Số chậu cây chia nhánh</span><span class="slider-val mono" id="simPotsVal">3 chậu</span></div>
+            <input type="range" id="simPots" min="1" max="4" step="1" value="3" />
+          </div>
+          <div class="slider-group">
+            <div class="slider-head"><span>Đường kính lỗ ống tự chảy (Torricelli)</span><span class="slider-val mono" id="simDiaVal">6 mm</span></div>
+            <input type="range" id="simDia" min="3" max="12" step="1" value="6" />
+          </div>
+
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;">
+            <button class="btn btn-primary" id="btnSimPlay" style="flex:2;">▶ Chạy 24h giả lập</button>
+            <button class="btn" id="btnSimPause" title="Tạm dừng">⏸</button>
+            <button class="btn" id="btnSimReset" title="Chạy lại từ 0h">↺</button>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-title">
+              <span>🌱 Hoạt ảnh mô phỏng tưới cây 24 giờ (Ngày – Đêm)</span>
+              <span class="pill pill-blue mono" id="simClockPill">00:00 • 24h</span>
+            </div>
+            <canvas id="simCanvas" width="760" height="245"></canvas>
+            <div class="grid-4" style="margin-top:12px;">
+              <div class="stat-box">
+                <div class="stat-label">Tổng nước 24h</div>
+                <div class="stat-val mono" style="font-size:17px;color:var(--primary);" id="simReadWater">—</div>
+                <div class="check-desc mono" id="simReadCycles">—</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Độ ẩm cực đại (Overshoot)</div>
+                <div class="stat-val mono" style="font-size:17px;color:var(--amber);" id="simReadPeak">—</div>
+                <div class="check-desc">Mục tiêu ≤ MOIST_OFF</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Nước bay hơi (24h)</div>
+                <div class="stat-val mono" style="font-size:17px;color:var(--green);" id="simReadEvap">—</div>
+                <div class="check-desc">Tăng mạnh khi T cao</div>
+              </div>
+              <div class="stat-box">
+                <div class="stat-label">Nhiệt hóa hơi Q = m·L</div>
+                <div class="stat-val mono" style="font-size:16px;color:var(--red);" id="simReadQ">—</div>
+                <div class="check-desc">L = 2.26×10⁶ J/kg</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <div class="card-title"><span>📈 Độ ẩm đất 24h: V1 (Liên tục) vs V2 (Xung)</span></div>
+              <canvas id="simMoistCanvas" width="380" height="225"></canvas>
+            </div>
+            <div class="card">
+              <div class="card-title"><span>📈 Lưu lượng tự chảy Torricelli theo cột áp h</span></div>
+              <canvas id="simTorrCanvas" width="380" height="225"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: NHẬP SỐ LIỆU THỰC NGHIỆM ==================== -->
+    <section id="tab-lab" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-title">
+          <span>📊 Bảng A: Đo lưu lượng Q bằng ca đong theo chiều cao bình h (So sánh Torricelli)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;" class="no-print">
+            <button class="btn btn-sm" id="btnLabClear">🧹 Xóa mẫu</button>
+            <button class="btn btn-sm" id="btnLabRestore">↺ Khôi phục mẫu</button>
+            <button class="btn btn-sm btn-primary" id="btnLabExportCsv">⬇️ Xuất CSV Excel</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap;align-items:center;margin-bottom:10px;font-size:13px;">
+          <label>Đường kính trong ống ra d (mm): <input type="number" id="labPipeD" class="num-xs" value="6" step="0.5" min="1" /></label>
+          <span class="check-desc"><em>Bấm vào bất kỳ dòng nào của Bảng A để xem bài giải thay số từng bước bên dưới!</em></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Chiều cao h (m)</th>
+                <th>V₁ (ml)</th><th>t₁ (s)</th>
+                <th>V₂ (ml)</th><th>t₂ (s)</th>
+                <th>V₃ (ml)</th><th>t₃ (s)</th>
+                <th>Q̄ ± ΔQ (ml/s)</th>
+                <th>Q̄ (L/h)</th>
+                <th>v thực (m/s)</th>
+                <th>v Torricelli (m/s)</th>
+                <th>Hiệu suất k</th>
+              </tr>
+            </thead>
+            <tbody id="labFlowBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>🧮 Bài giải thay số từng bước (Dán vào Slide / Word)</span></div>
+          <div id="labFormulaBox" class="mono" style="font-size:12.5px;white-space:pre-wrap;background:var(--surface-alt);padding:12px;border-radius:8px;border:1px solid var(--border-soft);"></div>
+        </div>
+        <div class="card">
+          <div class="card-title"><span>📊 Biểu đồ so sánh V1 vs V2 (Nước dùng &amp; Overshoot)</span></div>
+          <canvas id="labCompareCanvas" width="460" height="250"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>🌡️ Bảng B: Đo độ ẩm đất theo thời gian &amp; Nhiệt độ DHT11</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Giờ đo</th><th>Độ ẩm đất (%)</th><th>Nhiệt độ T (°C)</th><th>Ẩm KK RH (%)</th><th>Tốc độ khô (%/h)</th></tr>
+              </thead>
+              <tbody id="labDryBody"></tbody>
+            </table>
+          </div>
+          <div id="labDryNote" class="alert alert-amber" style="margin-top:10px;margin-bottom:0;"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>⚖️ Bảng C: Tổng kết so sánh V1 (Liên tục) vs V2 (Xung 3s/10s)</span></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Chỉ tiêu đo (trong 24h)</th><th>Version 1</th><th>Version 2</th><th>Cải thiện</th></tr>
+              </thead>
+              <tbody id="labV12Body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: CODE ARDUINO ==================== -->
+    <section id="tab-code" class="tab-panel" role="tabpanel">
+      <div class="card">
+        <div class="card-title">
+          <span>💻 Code Arduino nạp sẵn (Không dùng delay chặn • Hỗ trợ V1/V2 • Xuất CSV Serial)</span>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-primary" id="btnCopyArduino">📋 Copy toàn bộ Code</button>
+            <button class="btn btn-sm btn-green" id="btnDownloadIno">⬇️ Tải file .ino</button>
+          </div>
+        </div>
+        <div class="alert alert-green">
+          <strong>Hướng dẫn cài thư viện &amp; nạp trong 3 phút:</strong><br />
+          1. Mở <strong>Arduino IDE</strong> → <code>Sketch → Include Library → Manage Libraries</code>, tìm và cài 2 thư viện:<br />
+          &nbsp;&nbsp;• <strong>DHT sensor library</strong> (của <em>Adafruit</em> — bấm "Install all" để cài luôn <em>Adafruit Unified Sensor</em>).<br />
+          &nbsp;&nbsp;• <strong>LiquidCrystal I2C</strong> (của <em>Frank de Brabander</em>).<br />
+          2. Nạp code, mở <strong>Serial Monitor (9600 baud)</strong>. Ghi lại cột <code>raw</code> lúc cảm biến khô ráo (điền vào <code>DRY_RAW</code>) và lúc nhúng cốc nước (điền vào <code>WET_RAW</code>) rồi nạp lại 1 lần là chuẩn 100%!<br />
+          3. Nếu thấy bơm chạy ngược (lúc cần tắt lại bật), đổi dòng <code>#define RELAY_ON LOW</code> thành <code>HIGH</code> (và <code>RELAY_OFF</code> thành <code>LOW</code>).
+        </div>
+        <pre class="code-box" id="arduinoCodeBlock"></pre>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: CDIO & BẢO VỆ ==================== -->
+    <section id="tab-cdio" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>👥 Bảng phân công 6 thành viên &amp; % hoàn thành (Slide số 2)</span>
+            <button class="btn btn-sm btn-primary no-print" id="btnCopyTeamSlide">📋 Copy dán Slide</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th style="width:42px;">STT</th><th style="min-width:155px;">Họ và tên</th><th style="min-width:220px;">Vai trò &amp; Nhiệm vụ chính</th><th style="width:72px;">% Xong</th></tr>
+              </thead>
+              <tbody id="teamTableBody"></tbody>
+            </table>
+          </div>
+          <div style="margin-top:8px;font-size:12.5px;color:var(--muted);">
+            Trung bình tiến độ cả nhóm: <strong class="mono" id="teamTotalPct">0%</strong> (Đề cương chấm 5% cho bảng phân công rõ ràng).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">
+            <span>📸 Checklist Ảnh minh chứng CDIO &amp; Nhật ký họp nhóm</span>
+            <button class="btn btn-sm no-print" id="btnAddMeeting">＋ Thêm buổi họp</button>
+          </div>
+          <div class="alert alert-amber" style="margin-bottom:10px;">
+            Nhớ chụp đủ ảnh thành viên mỗi buổi họp (<strong>số ảnh = số buổi họp</strong>), chụp ảnh biên bản họp dán vào Slide và ảnh so sánh V1 → V2!
+          </div>
+          <div id="cdioPhotoChecklist" style="margin-bottom:12px;"></div>
+          <div style="font-weight:700;font-size:13px;margin-bottom:6px;">📝 Nhật ký các buổi họp nhóm:</div>
+          <div id="meetingList"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title"><span>🎓 Top 6 Câu hỏi phản biện Vật lý Cơ–Nhiệt &amp; Đáp án chuẩn (Ăn trọn 30% điểm Vật lý)</span></div>
+        <div id="qaAccordion"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    const STORAGE_KEY = "cdio_tuoi_nuoc_state_v1";
+
+    // ==================== 1. DỮ LIỆU MẶC ĐỊNH ====================
+    const BUILD_STEPS = [
+      {
+        id: "st1",
+        title: "Bước 1: Hiệu chuẩn cảm biến độ ẩm đất (đọc giá trị raw khô & ướt)",
+        desc: "Cắm cảm biến điện dung Capacitive v1.2 vào chân A0 Arduino, nạp code và mở Serial Monitor (9600 baud). Ghi lại cột raw khi để ngoài không khí/đất khô (DRY_RAW ~750–850) và khi nhúng vào cốc nước đến vạch trắng (WET_RAW ~300–400). Điền 2 số này vào code rồi nạp lại."
+      },
+      {
+        id: "st2",
+        title: "Bước 2: Đấu Module Relay 5V + Bơm chìm 5V (nguồn riêng) + Diode 1N4007",
+        desc: "Nối chân IN của Relay vào D7, VCC vào 5V Arduino. Cấp nguồn riêng Adapter 5V–2A vào chân COM của Relay, chân NO nối cực (+) bơm, cực (-) bơm về GND chung. Bắt buộc hàn/kẹp 1 Diode 1N4007 song song 2 dây bơm (vạch bạc về cực +) để chống xung ngược làm treo Arduino."
+      },
+      {
+        id: "st3",
+        title: "Bước 3: Lắp phao báo mực nước (chân D3) trong can nhựa 5 lít",
+        desc: "Gắn phao đứng cách đáy can ~4 cm (cao hơn bơm chìm để bơm luôn ngập nước). Nối 2 dây phao vào D3 và GND (code đã bật INPUT_PULLUP). Thử nhấc/hạ phao bằng tay: khi hạ phao giả lập cạn nước, bơm phải ngắt ngay lập tức và còi kêu bíp!"
+      },
+      {
+        id: "st4",
+        title: "Bước 4: Đi ống silicon ID 6–8mm, tê chia nhánh & đầu tưới nhỏ giọt",
+        desc: "Nối ống từ đầu ra bơm lên cao qua miệng can, chia 2–3 nhánh bằng tê nhựa tới các chậu cây. Cố định đầu nhỏ giọt sát gốc cây; nếu chậu gần chảy mạnh hơn chậu xa, vặn van chỉnh/kẹp nhẹ nhánh gần để chia đều lưu lượng."
+      },
+      {
+        id: "st5",
+        title: "Bước 5: Gắn cảm biến DHT11 (D4), LCD 1602 I2C (A4/A5), Nút tay (D2) & Còi (D8)",
+        desc: "Đặt toàn bộ mạch vào hộp nhựa khô ráo trên kệ cao hơn mực nước. Cắm LCD I2C đúng SDA→A4, SCL→A5 (nếu màn hình sáng trắng không có chữ, vặn nhẹ biến trở màu xanh sau lưng LCD). Gắn DHT11 nơi thoáng gió, tránh ánh nắng chiếu thẳng."
+      },
+      {
+        id: "st6",
+        title: "Bước 6: Nạp code chế độ V1 & V2, bấm nút tưới tay kiểm tra & đo số liệu",
+        desc: "Nhấn nút tưới tay (D2) xem bơm có chạy đúng 3 giây rồi tự tắt không. Sau đó chạy thử 24h ở WATERING_MODE = 1 (V1) và WATERING_MODE = 2 (V2), copy log CSV từ Serial Monitor vào Tab 5 để tính % tiết kiệm nước và vẽ biểu đồ cho slide."
+      }
+    ];
+
+    const SAFETY_CHECKS = [
+      { id: "sf1", title: "Hộp chứa Arduino, Relay và LCD đã đặt cao hơn mực nước bình chứa và chậu cây" },
+      { id: "sf2", title: "Đã mắc Diode 1N4007 ngược chiều song song 2 dây bơm (vạch bạc về +5V bơm)" },
+      { id: "sf3", title: "Đã nối chung dây mass (GND) giữa Adapter 5V–2A cấp bơm và Arduino Uno" },
+      { id: "sf4", title: "Bơm chìm đã ngập hoàn toàn trong nước, phao mực nước lắp chắc chắn" },
+      { id: "sf5", title: "Toàn bộ hệ thống chỉ dùng nguồn 5V DC (tuyệt đối không đấu điện 220V trực tiếp)" }
+    ];
+
+    const DEFAULT_BOM = [
+      // A. Điện tử
+      { id: "b1", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Board mạch Arduino Uno R3 (CH340 kèm cáp USB)", spec: "Nạp code qua cổng USB, nguồn 5V", where: "shopee", keyword: "Arduino Uno R3 CH340 kèm cáp USB", note: "Bản CH340 rẻ bền, đủ dùng cho mọi đồ án năm nhất.", qty: 1, price: 95000, bought: false },
+      { id: "b2", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Cảm biến độ ẩm đất điện dung Capacitive v1.2 (Bản V2)", spec: "Đọc Analog chân A0, chống rỉ sét tuyệt đối", where: "shopee", keyword: "cảm biến độ ẩm đất điện dung capacitive v1.2", note: "Nhớ bôi thêm ít keo nến/sơn móng tay vào phần linh kiện nhỏ trên đầu bo để chống ẩm!", qty: 1, price: 25000, bought: false },
+      { id: "b3", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Cảm biến độ ẩm đất điện trở YL-69 / FC-28 (Dùng đối chứng V1)", spec: "2 chân kim loại, dùng để so sánh V1 → V2 trên slide", where: "shopee", keyword: "cảm biến độ ẩm đất YL-69 FC-28", note: "Chỉ 12k — mua thêm để chụp ảnh so sánh V1 (rỉ sét) vs V2 (điện dung) ăn trọn điểm cải tiến!", qty: 1, price: 12000, bought: false },
+      { id: "b4", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Cảm biến nhiệt độ & độ ẩm không khí DHT11 (có sẵn bo mạch 3 chân)", spec: "Chân DATA nối D4, đo T (°C) & RH (%)", where: "shopee", keyword: "module cảm biến nhiệt độ độ ẩm DHT11 3 chân", note: "Chọn loại module 3 chân có sẵn điện trở kéo lên cho dễ cắm dây Dupont.", qty: 1, price: 25000, bought: false },
+      { id: "b5", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Màn hình LCD 1602 hàn sẵn mạch chuyển I2C", spec: "4 dây VCC-GND-SDA(A4)-SCL(A5)", where: "shopee", keyword: "màn hình LCD 1602 kèm module I2C hàn sẵn", note: "Chọn phân loại 'Đã hàn sẵn I2C' để về cắm 4 dây là chạy, khỏi hàn 16 chân.", qty: 1, price: 52000, bought: false },
+      { id: "b6", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Module Relay 5V 1 kênh có cách ly quang (Opto)", spec: "Chân IN nối D7, đa số kích mức LOW", where: "shopee", keyword: "module relay 5V 1 kênh cách ly quang opto", note: "Đóng ngắt riêng nguồn 5V–2A cho bơm để không làm nhiễu Arduino.", qty: 1, price: 18000, bought: false },
+      { id: "b7", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Phao báo mực nước đứng mini (Float Switch)", spec: "2 dây nối D3 & GND (INPUT_PULLUP)", where: "shopee", keyword: "cảm biến phao báo mực nước đứng mini nhựa PP", note: "Chống bơm chạy khô khi bình cạn — chi tiết ăn điểm kỹ thuật cực cao!", qty: 1, price: 20000, bought: false },
+      { id: "b8", cat: "A. Cụm Điện tử & Cảm biến (Gom 1 shop Shopee để đỡ phí ship)", name: "Combo phụ kiện: Diode 1N4007 (x5), Nút nhấn, Còi 5V, Breadboard mini, Dây cắm Dupont", spec: "Diode 1N4007 chống xung ngược bơm; dây đực–cái & đực–đực", where: "shopee", keyword: "diode 1N4007 dây cắm dupont còi chip 5V breadboard 400 lỗ", note: "Gom chung 1 đơn Shopee với Arduino để miễn/giảm phí ship.", qty: 1, price: 40000, bought: false },
+
+      // B. Bơm & Ống
+      { id: "b9", cat: "B. Cụm Bơm nước, Nguồn riêng & Đường ống", name: "Bơm chìm mini 3–6V DC (JT-180 hoặc tương đương) + 1m ống silicon", spec: "Lưu lượng ~100–120 L/h, ống mềm ID 6–8mm", where: "shopee", keyword: "máy bơm nước mini chìm 5V kèm ống silicon", note: "Đặt chung shop linh kiện điện tử luôn cho tiện.", qty: 1, price: 35000, bought: false },
+      { id: "b10", cat: "B. Cụm Bơm nước, Nguồn riêng & Đường ống", name: "Adapter nguồn 5V – 2A riêng cho bơm + Jack DC cái vặn vít", spec: "Nguồn 5V DC dòng ≥ 2A (hoặc tận dụng cục sạc điện thoại cũ + dây USB cắt đôi)", where: "shopee", keyword: "nguồn adapter 5V 2A kèm jack DC cái vặn vít", note: "Nếu nhóm có sẵn củ sạc điện thoại 5V–2A cũ thì tiết kiệm được 40k!", qty: 1, price: 40000, bought: false },
+      { id: "b11", cat: "B. Cụm Bơm nước, Nguồn riêng & Đường ống", name: "Ống nhựa mềm bổ sung (2m), Tê chia 3 nhánh & Đầu nhỏ giọt / van chỉnh", spec: "Tê nhựa 6mm/8mm, đầu tưới nhỏ giọt 3 cái", where: "local", keyword: "tê chia ống 6mm đầu tưới nhỏ giọt 6mm", note: "Mua lẻ ở tiệm điện nước/cá cảnh/vật tư nông nghiệp gần trường (~15–25k), xem tận tay vừa cỡ ống bơm.", qty: 1, price: 25000, bought: false },
+
+      // C. Bình, chậu, cây
+      { id: "b12", cat: "C. Bình chứa, Chậu cây & Khung đặt mạch", name: "Can nhựa 5 lít làm bình chứa nước (hoặc bình nước suối 5L)", spec: "Trong suốt để dễ quan sát mực nước & cột áp h", where: "local", keyword: "", note: "Mua bình nước suối 5L ngoài tạp hóa (uống hết nước lấy vỏ làm bình!).", qty: 1, price: 15000, bought: false },
+      { id: "b13", cat: "C. Bình chứa, Chậu cây & Khung đặt mạch", name: "2–3 chậu cây nhỏ + đất trồng (cây trầu bà / húng quế / sen đá)", spec: "Chậu nhựa nhỏ gọn dễ mang lên lớp thuyết trình", where: "local", keyword: "", note: "Mua ở tiệm cây cảnh gần trường hoặc xin 1–2 chậu nhỏ trong nhóm.", qty: 1, price: 30000, bought: false },
+      { id: "b14", cat: "C. Bình chứa, Chậu cây & Khung đặt mạch", name: "Hộp nhựa đựng mạch + Keo nến / Băng keo điện", spec: "Hộp nhựa đựng thực phẩm ~10k bảo vệ Arduino khỏi nước bắn", where: "local", keyword: "", note: "Mua lẻ ở tiệm tạp hóa/điện nước gần nhà.", qty: 1, price: 15000, bought: false },
+
+      // D. Tận dụng
+      { id: "b15", cat: "D. Dụng cụ đo đạc Vật lý (Tận dụng có sẵn — 0 ₫)", name: "Ca đong có chia vạch ml (hoặc chai nhựa 500ml tự vạch)", spec: "Đo thể tích V (ml) để tính lưu lượng Q = V/t", where: "free", keyword: "", note: "Mượn trong bếp/KTX để làm thí nghiệm Bảng A (Torricelli & Lưu lượng).", qty: 1, price: 0, bought: false },
+      { id: "b16", cat: "D. Dụng cụ đo đạc Vật lý (Tận dụng có sẵn — 0 ₫)", name: "Đồng hồ bấm giờ trên điện thoại & Thước dây đo chiều cao h", spec: "Đo thời gian t (s) và cột áp h (0.2–1.0 m)", where: "free", keyword: "", note: "Có sẵn trên điện thoại của các thành viên trong nhóm.", qty: 1, price: 0, bought: false },
+      { id: "b17", cat: "D. Dụng cụ đo đạc Vật lý (Tận dụng có sẵn — 0 ₫)", name: "Sạc dự phòng 5V (hoặc Laptop) cấp nguồn cho Arduino lúc demo", spec: "Tiện lợi khi mang mô hình lên bàn giáo viên thuyết trình", where: "free", keyword: "", note: "Cắm cáp USB từ sạc dự phòng hoặc laptop là Arduino chạy gọn gàng.", qty: 1, price: 0, bought: false }
+    ];
+
+    const WIRE_INFO = {
+      all: "<strong>Tổng quan đấu mạch:</strong> Arduino lấy nguồn qua cổng USB (laptop/sạc dự phòng). Bơm chìm 5V lấy nguồn từ <strong>Adapter 5V–2A riêng</strong> đóng cắt qua tiếp điểm COM/NO của Relay. <strong>3 điểm nhớ kỹ:</strong> (1) Nối chung GND; (2) Gắn Diode 1N4007 song song bơm; (3) Cảm biến đất cắm chân Analog <code>A0</code>!",
+      pwr5: "<strong>🟠 Nhóm +5V Arduino (Logic):</strong> Từ chân <code>5V</code> trên Arduino cấp cho chân <code>VCC</code> của: LCD 1602 I2C, Module Relay 5V, Cảm biến độ ẩm đất v1.2 và DHT11. <em>Không cấp bơm trực tiếp từ chân 5V Arduino!</em>",
+      pump: "<strong>🔴 Nhóm Nguồn bơm 5V–2A (qua Relay):</strong> Cực (+) của Adapter 5V–2A nối vào chân <code>COM</code> của Relay; chân <code>NO</code> (Thường mở) nối tới cực (+) của Bơm chìm. Gắn <strong>Diode 1N4007</strong> song song 2 dây bơm (đầu vạch bạc về cực +).",
+      gnd: "<strong>⚫ Đường Mass chung (GND):</strong> Nối chung toàn bộ chân <code>GND</code> của Adapter 5V–2A, cực (-) Bơm, Arduino Uno, Relay, LCD, Cảm biến đất, DHT11, Phao, Nút tay và Còi. <em>Lỗi #1 của năm nhất: quên nối chung GND khiến cảm biến/relay chạy chập chờn!</em>",
+      sensor: "<strong>🔵 Nhóm Cảm biến (A0, D4, D3):</strong> Cảm biến độ ẩm đất cắm chân Analog <code>A0</code> (<em>không cắm chân D vì không đọc được % liên tục!</em>); DHT11 cắm chân <code>D4</code>; Phao báo mực nước nối 2 dây vào <code>D3</code> và <code>GND</code>.",
+      ctrl: "<strong>🟢 Nhóm Điều khiển (D2, D7, D8):</strong> Nút tưới tay nối giữa <code>D2</code> và <code>GND</code> (bấm là bơm 3 giây); chân <code>IN</code> Relay nối vào <code>D7</code>; cực (+) Còi 5V nối <code>D8</code>, cực (-) nối <code>GND</code>.",
+      i2c: "<strong>🟣 Màn hình LCD 1602 I2C:</strong> <code>SDA → A4</code>, <code>SCL → A5</code>, <code>VCC → 5V</code>, <code>GND → GND</code>. Nếu màn hình sáng nhưng không thấy chữ, dùng tua-vít vặn nhẹ biến trở xanh ở mặt sau module I2C.",
+      adapter: "<strong>Adapter 5V–2A riêng cho bơm:</strong> Giúp dòng khởi động của động cơ bơm không kéo sụt áp nguồn Arduino, tránh bị đơ màn hình LCD mỗi khi bật bơm.",
+      arduino: "<strong>Arduino Uno R3:</strong> Đọc cảm biến A0/D4/D3, điều khiển tưới xung không dùng <code>delay()</code> chặn bằng <code>millis()</code>, xuất đồng thời lên LCD và log CSV qua Serial 9600 baud.",
+      relay: "<strong>Module Relay 5V Opto:</strong> Lưu ý lỗi hay gặp: đa số module Relay kích mức <code>LOW</code> — khi vừa cắm nguồn hoặc để chân D7 trôi, bơm có thể tự chạy nếu không đặt <code>RELAY_OFF = HIGH</code> ngay đầu <code>setup()</code> (code mẫu đã xử lý sẵn!).",
+      pump: "<strong>Bơm chìm mini 5V + Diode 1N4007:</strong> Động cơ DC có cuộn dây cảm ứng, khi Relay ngắt sẽ sinh suất điện động cảm ứng ngược gây nhiễu. Diode 1N4007 mắc ngược chiều sẽ dập tắt xung ngược ngay lập tức!",
+      lcd: "<strong>LCD 1602 I2C:</strong> Hiển thị trực tiếp độ ẩm đất (%), nhiệt độ (°C), trạng thái bơm (ON/NGHI THAM/OFF) và cảnh báo <code>HET NUOC!</code>.",
+      controls: "<strong>Nút tưới tay (D2) &amp; Còi (D8):</strong> Bấm nút D2 để test bơm chạy 3 giây bất cứ lúc nào (rất tiện lúc thuyết trình demo cho thầy xem!). Còi D8 kêu bíp ngắt quãng khi bình cạn nước.",
+      soil: "<strong>Cảm biến độ ẩm đất Capacitive v1.2:</strong> Đo bằng nguyên lý điện dung (thay đổi hằng số điện môi của đất theo lượng nước), không tiếp xúc kim loại trực tiếp nên không bị điện phân rỉ sét như YL-69. <em>Bắt buộc cắm vào chân Analog A0!</em>",
+      dht: "<strong>Cảm biến DHT11 (D4):</strong> Đo nhiệt độ T (°C) và độ ẩm không khí RH (%) để phân tích tốc độ bay hơi nước từ đất và tự động tăng ngưỡng tưới +5% khi trời nắng nóng > 32°C.",
+      float: "<strong>Phao báo mực nước (D3):</strong> Là công tắc từ (reed switch) bên trong phao nhựa. Khi bình còn nước, phao nổi làm đóng tiếp điểm nối D3 xuống GND (<code>LOW</code>); khi cạn nước, phao hạ làm hở mạch (<code>HIGH</code>) → ngắt bơm bảo vệ!"
+    };
+
+    const PIPE_INFO = {
+      tank: "<strong>Can nhựa 5 lít (Bình chứa):</strong> Tạo cột áp thủy tĩnh <code>P = P₀ + ρgh</code>. Nhóm có thể kê bình ở các độ cao h = 0.2m, 0.5m, 0.8m, 1.0m để làm thí nghiệm đo lưu lượng tự chảy so sánh với công thức Torricelli <code>v = √(2gh)</code>!",
+      float: "<strong>Phao báo mực nước:</strong> Lắp cao hơn mặt trên của bơm chìm khoảng 2 cm để khi phao ngắt bơm thì bơm vẫn còn ngập nước, đảm bảo không bao giờ chạy khô.",
+      pump: "<strong>Bơm chìm mini 5V:</strong> Đặt ngập hoàn toàn dưới đáy can. Lưu lượng thực tế giảm dần khi bơm phải đẩy nước lên cao (cột áp lớn) hoặc đi qua ống quá dài/nhỏ do ma sát nhớt.",
+      hose: "<strong>Ống silicon mềm ID 6–8mm:</strong> Dễ uốn, dễ cắm vào đầu bơm. Chú ý không để ống bị gập góc vuông gây tổn thất áp suất cục bộ rất lớn.",
+      tee: "<strong>Tê chia 3 nhánh:</strong> Minh họa trực tiếp <strong>Phương trình liên tục</strong>: <code>Q_tổng = Q₁ + Q₂ + Q₃ = A₁v₁ + A₂v₂ + A₃v₃</code>. Khi chia càng nhiều nhánh, lưu lượng ở mỗi nhánh sẽ giảm tương ứng.",
+      dripper: "<strong>Đầu tưới nhỏ giọt / van chỉnh:</strong> Tiết diện nhỏ làm tăng vận tốc tia nước ra nhưng cản trở dòng để phân phối đều cho cả 3 chậu, đồng thời giúp nước thấm từ từ vào đất theo hiện tượng mao dẫn.",
+      pots: "<strong>2–3 chậu cây nhỏ:</strong> Cắm cảm biến điện dung v1.2 vào Chậu 1 (cắm sâu khoảng 2/3 phần bản mạch, không để ngập phần linh kiện điện tử phía trên; đặt cách đầu nhỏ giọt ~3–4 cm để đo độ ẩm thấm thực tế)."
+    };
+
+    const PINOUT_CHECKS = [
+      { id: "p1", text: "Cảm biến độ ẩm đất v1.2 đã cắm đúng vào chân Analog A0 (không cắm nhầm sang chân Digital)?" },
+      { id: "p2", text: "Đã mắc Diode 1N4007 song song 2 dây bơm đúng chiều (vạch bạc về +5V bơm)?" },
+      { id: "p3", text: "Đã nối chung GND giữa Adapter 5V–2A của bơm với GND của Arduino Uno?" },
+      { id: "p4", text: "Relay IN → D7; DHT11 → D4; Phao → D3 & GND; Nút tay → D2 & GND; Còi → D8 & GND?" },
+      { id: "p5", text: "LCD 1602 I2C đã cắm đúng SDA → A4, SCL → A5, VCC → 5V?" }
+    ];
+
+    const ARDUINO_CODE = `/*
+ * ============================================================================
+ * DỰ ÁN CDIO VẬT LÝ CƠ - NHIỆT: HỆ THỐNG TƯỚI NƯỚC TỰ ĐỘNG (NĂM NHẤT)
+ * ============================================================================
+ * Phần cứng sử dụng:
+ *  - Arduino Uno R3 (CH340)
+ *  - Cảm biến độ ẩm đất (chân A0):
+ *      + V1: YL-69 / FC-28 (điện trở, dễ ăn mòn)
+ *      + V2: Capacitive Soil Moisture v1.2 (điện dung, chống rỉ)
+ *  - Cảm biến nhiệt độ & độ ẩm không khí DHT11 (chân D4)
+ *  - Phao báo mực nước bình chứa (chân D3, INPUT_PULLUP) -> chống bơm chạy khô
+ *  - Nút tưới tay (chân D2, INPUT_PULLUP) -> nhấn chạy bơm 3 giây
+ *  - Module Relay 5V 1 kênh có cách ly quang Opto (chân IN nối D7)
+ *  - Còi chip Buzzer 5V (chân D8)
+ *  - Màn hình LCD 1602 I2C (SDA -> A4, SCL -> A5, địa chỉ 0x27 hoặc 0x3F)
+ *  - Bơm chìm mini 3-6V DC cấp nguồn riêng Adapter 5V-2A qua COM/NO của Relay
+ *
+ * LƯU Ý BẮT BUỘC:
+ *  - Mắc 1 Diode 1N4007 ngược chiều song song 2 dây bơm (vạch bạc về +5V bơm).
+ *  - Nối chung mass (GND) giữa Arduino và Adapter 5V-2A cấp cho bơm.
+ *  - Thư viện cần cài trong Arduino IDE:
+ *      1. "DHT sensor library" (Adafruit) + "Adafruit Unified Sensor"
+ *      2. "LiquidCrystal I2C" (Frank de Brabander)
+ * ============================================================================
+ */
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+#include <DHT.h>
+
+// ---------------- CẤU HÌNH CHÂN KẾT NỐI ----------------
+#define PIN_SOIL        A0      // Chân Analog đọc độ ẩm đất
+#define PIN_BTN_MANUAL  2       // Nút nhấn tưới tay (nhấn = LOW)
+#define PIN_FLOAT_SW    3       // Phao báo mực nước (có nước = LOW, cạn = HIGH)
+#define PIN_DHT         4       // Chân DATA cảm biến DHT11
+#define PIN_RELAY       7       // Chân IN module Relay 5V
+#define PIN_BUZZER      8       // Còi báo 5V
+
+#define DHTTYPE DHT11
+
+// Đa số module Relay 5V kích mức THẤP (LOW = bật bơm).
+// Nếu relay của bạn kích mức CAO, đổi RELAY_ON thành HIGH và RELAY_OFF thành LOW.
+#define RELAY_ON        LOW
+#define RELAY_OFF       HIGH
+
+// ---------------- CHỌN CHẾ ĐỘ TƯỚI (V1 vs V2) ----------------
+// 1 = Version 1: Bơm liên tục cho đến khi đạt MOIST_OFF (dễ bị tưới lố / overshoot)
+// 2 = Version 2: Tưới ngắt quãng (bơm 3s -> nghỉ 10s cho nước thấm -> đo lại)
+#define WATERING_MODE   2
+
+// ---------------- THÔNG SỐ HIỆU CHUẨN & NGƯỠNG ----------------
+// Cách hiệu chuẩn: Mở Serial Monitor (9600 baud), ghi lại giá trị "raw"
+// khi để cảm biến ngoài không khí/đất khô (DRY_RAW) và khi nhúng vào cốc nước (WET_RAW).
+const int DRY_RAW = 820;        // Giá trị raw khi đất khô (thường 700 - 900)
+const int WET_RAW = 340;        // Giá trị raw khi nhúng nước (thường 280 - 420)
+
+const int MOIST_ON_BASE = 35;   // Dưới 35% thì bắt đầu tưới
+const int MOIST_OFF     = 60;   // Đạt 60% thì dừng tưới (hysteresis tránh đóng/ngắt liên tục)
+const float HOT_TEMP_C  = 32.0; // Trời nóng > 32°C cộng thêm +5% vào ngưỡng bật tưới
+
+// Thông số chu kỳ tưới ngắt quãng (V2) và giới hạn an toàn
+const unsigned long PUMP_ON_MS      = 3000UL;   // Mỗi nhịp bơm chạy 3 giây
+const unsigned long SOAK_MS         = 10000UL;  // Nghỉ 10 giây chờ nước thấm xuống rễ
+const unsigned long MANUAL_PUMP_MS  = 3000UL;   // Nhấn nút tay bơm 3 giây
+const unsigned long MAX_CONTINUOUS_MS = 30000UL;// Giới hạn an toàn: bơm liên tục tối đa 30s
+const unsigned long LOG_INTERVAL_MS = 2000UL;   // In log CSV ra Serial mỗi 2 giây
+
+LiquidCrystal_I2C lcd(0x27, 16, 2); // Nếu không hiện chữ, thử đổi 0x27 -> 0x3F
+DHT dht(PIN_DHT, DHTTYPE);
+
+// ---------------- BIẾN TRẠNG THÁI (KHÔNG DÙNG DELAY CHẶN) ----------------
+bool pumpRunning = false;
+bool autoWateringActive = false;
+bool pulseInSoak = false;
+bool manualActive = false;
+bool safetyLocked = false;
+
+unsigned long stateTimer = 0;
+unsigned long pumpStartMs = 0;
+unsigned long manualStartMs = 0;
+unsigned long lastLogMs = 0;
+unsigned long lastDhtMs = 0;
+unsigned long lastBtnMs = 0;
+unsigned long lastBeepMs = 0;
+
+float tempC = 28.0;
+float airRH = 65.0;
+
+void setPump(bool on) {
+  if (on && !pumpRunning) {
+    pumpStartMs = millis();
+  }
+  pumpRunning = on;
+  digitalWrite(PIN_RELAY, on ? RELAY_ON : RELAY_OFF);
+}
+
+int readSoilRawAvg() {
+  long sum = 0;
+  for (int i = 0; i < 10; i++) {
+    sum += analogRead(PIN_SOIL);
+  }
+  return (int)(sum / 10);
+}
+
+int rawToPercent(int raw) {
+  int pct = map(raw, DRY_RAW, WET_RAW, 0, 100);
+  return constrain(pct, 0, 100);
+}
+
+void updateLcd(int moistPct, bool tankOk) {
+  lcd.setCursor(0, 0);
+  if (!tankOk) {
+    lcd.print("HET NUOC!       ");
+    lcd.setCursor(0, 1);
+    lcd.print("Kiem tra binh...");
+    return;
+  }
+  if (safetyLocked) {
+    lcd.print("KHOA AN TOAN 30s");
+    lcd.setCursor(0, 1);
+    lcd.print("Kiem tra cam bien");
+    return;
+  }
+
+  lcd.print("Am:");
+  if (moistPct < 10) lcd.print(" ");
+  lcd.print(moistPct);
+  lcd.print("% T:");
+  lcd.print((int)round(tempC));
+  lcd.print((char)223);
+  lcd.print("C   ");
+
+  lcd.setCursor(0, 1);
+  if (pumpRunning) {
+    lcd.print("Bom: ON  (");
+    lcd.print(manualActive ? "TAY)  " : (WATERING_MODE == 2 ? "V2)   " : "V1)   "));
+  } else if (autoWateringActive && pulseInSoak) {
+    lcd.print("Bom: NGHI THAM  ");
+  } else {
+    lcd.print("Bom: OFF (OK)   ");
+  }
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(PIN_BTN_MANUAL, INPUT_PULLUP);
+  pinMode(PIN_FLOAT_SW, INPUT_PULLUP);
+  pinMode(PIN_RELAY, OUTPUT);
+  pinMode(PIN_BUZZER, OUTPUT);
+
+  setPump(false);
+  digitalWrite(PIN_BUZZER, LOW);
+
+  dht.begin();
+  lcd.init();
+  lcd.backlight();
+  lcd.setCursor(0, 0);
+  lcd.print("TUOI CAY TU DONG");
+  lcd.setCursor(0, 1);
+  lcd.print(WATERING_MODE == 2 ? "Mode: V2 (Xung)" : "Mode: V1 (Lien)");
+  delay(1200);
+  lcd.clear();
+
+  // In tiêu đề CSV (copy thẳng từ Serial Monitor dán vào Excel)
+  Serial.println(F("t_s,raw,moist_pct,temp_c,rh_pct,pump,tank_ok"));
+}
+
+void loop() {
+  unsigned long now = millis();
+
+  // 1. Đọc cảm biến DHT11 mỗi 2 giây
+  if (now - lastDhtMs >= 2000UL) {
+    lastDhtMs = now;
+    float t = dht.readTemperature();
+    float h = dht.readHumidity();
+    if (!isnan(t)) tempC = t;
+    if (!isnan(h)) airRH = h;
+  }
+
+  // 2. Đọc độ ẩm đất & phao mực nước
+  int raw = readSoilRawAvg();
+  int moistPct = rawToPercent(raw);
+  // Phao đóng tiếp điểm xuống GND khi còn nước -> LOW = bình còn nước
+  bool tankOk = (digitalRead(PIN_FLOAT_SW) == LOW);
+
+  // 3. Kiểm tra nút nhấn tưới tay (chống dội 250ms)
+  if (digitalRead(PIN_BTN_MANUAL) == LOW && (now - lastBtnMs > 250UL)) {
+    lastBtnMs = now;
+    if (tankOk) {
+      safetyLocked = false; // Cho phép mở khóa lại khi nhấn tay
+      manualActive = true;
+      manualStartMs = now;
+      setPump(true);
+    }
+  }
+
+  // 4. BẢO VỆ CẠN NƯỚC (ưu tiên cao nhất)
+  if (!tankOk) {
+    setPump(false);
+    autoWateringActive = false;
+    manualActive = false;
+    pulseInSoak = false;
+    if (now - lastBeepMs >= 1000UL) {
+      lastBeepMs = now;
+      digitalWrite(PIN_BUZZER, HIGH);
+    } else if (now - lastBeepMs >= 150UL) {
+      digitalWrite(PIN_BUZZER, LOW);
+    }
+  } else {
+    digitalWrite(PIN_BUZZER, LOW);
+
+    // 5. Giới hạn an toàn: không cho bơm chạy liên tục quá 30 giây
+    if (pumpRunning && (now - pumpStartMs >= MAX_CONTINUOUS_MS)) {
+      setPump(false);
+      autoWateringActive = false;
+      manualActive = false;
+      safetyLocked = true;
+    }
+
+    // 6. Xử lý chế độ tưới tay 3 giây
+    if (manualActive) {
+      if (now - manualStartMs >= MANUAL_PUMP_MS) {
+        manualActive = false;
+        setPump(false);
+      }
+    } else if (!safetyLocked) {
+      // 7. Ngưỡng bật tưới có bù nhiệt độ môi trường (trời nóng >32°C tăng +5%)
+      int moistOn = MOIST_ON_BASE + (tempC > HOT_TEMP_C ? 5 : 0);
+
+      if (!autoWateringActive && moistPct < moistOn) {
+        autoWateringActive = true;
+        pulseInSoak = false;
+        stateTimer = now;
+        setPump(true);
+      } else if (autoWateringActive && moistPct >= MOIST_OFF) {
+        autoWateringActive = false;
+        pulseInSoak = false;
+        setPump(false);
+      }
+
+      // 8. Thực thi chế độ V1 (liên tục) hoặc V2 (ngắt quãng 3s bơm / 10s thấm)
+      if (autoWateringActive) {
+        if (WATERING_MODE == 1) {
+          setPump(true);
+        } else {
+          if (!pulseInSoak && (now - stateTimer >= PUMP_ON_MS)) {
+            pulseInSoak = true;
+            stateTimer = now;
+            setPump(false);
+          } else if (pulseInSoak && (now - stateTimer >= SOAK_MS)) {
+            pulseInSoak = false;
+            stateTimer = now;
+            setPump(true);
+          }
+        }
+      }
+    }
+  }
+
+  // 9. Cập nhật LCD và xuất log CSV ra Serial mỗi 2 giây
+  if (now - lastLogMs >= LOG_INTERVAL_MS) {
+    lastLogMs = now;
+    updateLcd(moistPct, tankOk);
+
+    Serial.print(now / 1000UL); Serial.print(',');
+    Serial.print(raw);          Serial.print(',');
+    Serial.print(moistPct);     Serial.print(',');
+    Serial.print(tempC, 1);     Serial.print(',');
+    Serial.print(airRH, 0);     Serial.print(',');
+    Serial.print(pumpRunning ? 1 : 0); Serial.print(',');
+    Serial.println(tankOk ? 1 : 0);
+  }
+}`;
+
+    const SAMPLE_FLOW = [
+      { h: 0.25, trials: [[200, 7.8], [200, 8.1], [200, 7.9]] },
+      { h: 0.50, trials: [[300, 8.4], [300, 8.6], [300, 8.3]] },
+      { h: 0.80, trials: [[400, 8.8], [400, 9.0], [400, 8.7]] },
+      { h: 1.00, trials: [[500, 9.7], [500, 9.9], [500, 9.6]] }
+    ];
+
+    const SAMPLE_DRY = [
+      { hr: "08:00", moist: 60, temp: 27, rh: 72 },
+      { hr: "10:00", moist: 55, temp: 30, rh: 65 },
+      { hr: "12:00", moist: 46, temp: 35, rh: 50 },
+      { hr: "14:00", moist: 36, temp: 36, rh: 48 },
+      { hr: "16:00", moist: 31, temp: 31, rh: 60 }
+    ];
+
+    const SAMPLE_V12 = [
+      { key: "water", label: "Lượng nước tiêu thụ (ml / 24h)", v1: 1450, v2: 920, unit: "ml", lowerBetter: true },
+      { key: "over", label: "Độ ẩm cực đại sau tưới — Overshoot (%)", v1: 79, v2: 63, unit: "%", lowerBetter: true },
+      { key: "cycles", label: "Số lần bật/tắt bơm trong 24h", v1: 4, v2: 11, unit: "lần", lowerBetter: false }
+    ];
+
+    const DEFAULT_TEAM = [
+      { name: "Thành viên 1 (Nhóm trưởng)", role: "Điều phối tiến độ, thiết kế đường ống chia nhánh & chuẩn bị demo", pct: 100 },
+      { name: "Thành viên 2 (Thư ký)", role: "Ghi biên bản họp, tổng hợp ảnh CDIO & thiết kế Slide PowerPoint", pct: 100 },
+      { name: "Thành viên 3", role: "Đấu mạch Arduino, Relay, Diode 1N4007, hiệu chuẩn cảm biến v1.2 & DHT11", pct: 100 },
+      { name: "Thành viên 4", role: "Lắp đặt can nước 5L, phao chống cạn, hộp chống nước & 3 chậu cây", pct: 100 },
+      { name: "Thành viên 5", role: "Đo lưu lượng Torricelli, thu thập số liệu V1 vs V2 & vẽ biểu đồ", pct: 100 },
+      { name: "Thành viên 6", role: "Mua vật tư Shopee/ngoài tiệm, kiểm tra an toàn & quay video thuyết trình", pct: 100 }
+    ];
+
+    const DEFAULT_MEETINGS = [
+      { date: "Tuần 1", topic: "Chốt đề tài Tưới nước tự động, phân công nhóm & gom đơn Shopee", photo: false },
+      { date: "Tuần 2", topic: "Hiệu chuẩn cảm biến, lắp bản V1 (YL-69 + bơm liên tục) & chạy thử", photo: false },
+      { date: "Tuần 3", topic: "Nâng cấp V2 (điện dung v1.2, tưới xung 3s/10s, phao, DHT11) & đo số liệu", photo: false },
+      { date: "Tuần 4", topic: "Hoàn thiện Slide, tập duyệt thuyết trình & chuẩn bị câu hỏi phản biện", photo: false }
+    ];
+
+    const CDIO_PHOTOS = [
+      { id: "ph1", title: "[C - Conceive] Ảnh họp nhóm thảo luận + sơ đồ phác thảo hệ thống tưới" },
+      { id: "ph2", title: "[D - Design] Ảnh sơ đồ đấu mạch, sơ đồ đường ống & tính toán cột áp h" },
+      { id: "ph3", title: "[I - Implement] Ảnh cả nhóm hiệu chuẩn cảm biến, đấu Relay–Diode, lắp phao" },
+      { id: "ph4", title: "[I - Cải tiến] Ảnh chụp so sánh V1 (YL-69) vs V2 (điện dung v1.2 + phao + DHT11)" },
+      { id: "ph5", title: "[O - Operate] Ảnh đo lưu lượng bằng ca đong + Video demo tưới xung & báo hết nước" }
+    ];
+
+    const QA_LIST = [
+      {
+        q: "1. Vì sao áp suất ở đáy bình tuân theo P = P₀ + ρgh và lưu lượng tự chảy lại phụ thuộc chiều cao h?",
+        a: "Theo <strong>phương trình tĩnh học chất lưu</strong> (Chương 8), áp suất tại độ sâu h dưới mặt thoáng là <code>P = P₀ + ρgh</code>. Áp dụng <strong>phương trình Bernoulli</strong> giữa mặt thoáng (v₁ ≈ 0, áp suất P₀) và lỗ thoát nước thấp hơn mặt thoáng một đoạn h (áp suất P₀), ta thu được <strong>công thức Torricelli</strong>: <code>v = √(2gh)</code> và lưu lượng lý thuyết <code>Q = A·v = A·√(2gh)</code>. Trong thực tế, do ma sát nhớt với thành ống và tổn thất cục bộ qua co/tê, vận tốc thực tế luôn nhỏ hơn lý thuyết (hệ số lưu lượng <code>k ≈ 0.5–0.75</code>)."
+      },
+      {
+        q: "2. Theo phương trình liên tục, vì sao ống nhỏ hơn thì nước phun ra nhanh hơn, còn chia nhiều nhánh thì mỗi nhánh lại yếu đi?",
+        a: "Theo <strong>phương trình liên tục</strong> cho chất lỏng không nén được: <code>Q = A·v = const</code>. Với cùng một lưu lượng bơm Q, khi tiết diện ống <code>A</code> giảm (lỗ nhỏ giọt hẹp lại) thì vận tốc dòng <code>v = Q/A</code> phải tăng lên. Tuy nhiên, khi tách ống chính thành 3 nhánh song song, tổng lưu lượng được bảo toàn: <code>Q_tổng = Q₁ + Q₂ + Q₃</code>, nên lưu lượng trung bình mỗi nhánh giảm xuống còn khoảng <code>Q_tổng / 3</code> (chậu xa còn yếu hơn do tổn thất áp suất dọc đường ống dài hơn)."
+      },
+      {
+        q: "3. Vì sao trời nắng nóng thì đất khô nhanh hơn? Giải thích bằng bay hơi, nhiệt hóa hơi L và Nguyên lý I Nhiệt động lực học?",
+        a: "Khi nhiệt độ không khí T tăng và độ ẩm không khí RH giảm, động năng trung bình của các phân tử nước trên bề mặt đất tăng mạnh, làm số phân tử thoát khỏi lực liên kết mặt thoáng (bay hơi) tăng nhanh. Để hóa hơi khối lượng <code>m</code> nước, hệ phải thu một nhiệt lượng <code>Q = m·L</code> (với ẩn nhiệt hóa hơi của nước <code>L ≈ 2.26 × 10⁶ J/kg</code>). Theo <strong>Nguyên lý I Nhiệt động lực học</strong> (<code>ΔU = Q − A</code>), nước lấy nhiệt từ không khí nắng nóng và từ chính đất ẩm để chuyển pha, làm đất mát đi nhẹ nhưng mất nước rất nhanh — đó là lý do bản V2 dùng DHT11 tự tăng ngưỡng tưới khi <code>T &gt; 32°C</code>."
+      },
+      {
+        q: "4. Vì sao bản V2 phải tưới ngắt quãng (bơm 3 giây – nghỉ 10 giây) thay vì bơm liên tục như bản V1?",
+        a: "Nước thấm từ mặt đất xuống vị trí cắm cảm biến thông qua các khe rỗng nhờ trọng lực và <strong>hiện tượng mao dẫn trong đất</strong> cần thời gian trễ (vài chục giây đến vài phút). Nếu bơm liên tục (V1), đến lúc nước kịp thấm xuống chạm cảm biến báo 60% thì trên mặt đất đã đọng một lượng nước dư rất lớn; sau khi tắt bơm lượng nước này tiếp tục thấm xuống đẩy độ ẩm vọt lên 75–85% (<strong>overshoot</strong>), gây úng rễ và lãng phí 30–40% nước. Tưới xung 3s/10s cho nước có thời gian thấm đều rồi mới đo lại."
+      },
+      {
+        q: "5. Vì sao cảm biến độ ẩm đất điện dung (v1.2) bền và ổn định hơn cảm biến điện trở (YL-69)?",
+        a: "Cảm biến điện trở YL-69 cho dòng điện một chiều chạy trực tiếp qua 2 bản cực kim loại cắm trong đất ẩm. Đất ẩm chứa muối khoáng đóng vai trò dung dịch điện phân → xảy ra <strong>hiện tượng điện phân ăn mòn cực dương</strong>, làm đầu dò bị rỉ sét, đổi điện trở và sai số nặng chỉ sau vài ngày. Ngược lại, cảm biến điện dung v1.2 phủ lớp nhựa cách điện hoàn toàn, đo sự thay đổi điện dung <code>C</code> khi hằng số điện môi <code>ε</code> của đất thay đổi theo lượng nước (<code>ε_nước ≈ 80</code> lớn gấp ~20 lần <code>ε_đất khô ≈ 3–4</code>), nên không bị rỉ sét."
+      },
+      {
+        q: "6. Vì sao bắt buộc phải dùng nguồn 5V riêng cho bơm và gắn Diode 1N4007 song song 2 dây bơm?",
+        a: "Có 2 lý do vật lý điện từ:<br/>(1) <strong>Sụt áp nguồn:</strong> Khi bơm khởi động, dòng tăng đột biến (0.5–1A) vượt khả năng cấp của chân 5V Arduino, gây sụt áp làm treo LCD hoặc reset vi điều khiển → phải cấp Adapter 5V–2A riêng và nối chung GND.<br/>(2) <strong>Suất điện động tự cảm ngược:</strong> Cuộn dây động cơ bơm có độ tự cảm L; khi Relay ngắt đột ngột (<code>di/dt</code> rất lớn), nó sinh ra xung điện áp ngược <code>e_tc = −L·(di/dt)</code> rất cao dễ đánh hỏng tiếp điểm Relay và làm nhiễu Arduino. <strong>Diode 1N4007 mắc ngược chiều</strong> tạo mạch vòng khép kín xả dòng cảm ứng này an toàn."
+      }
+    ];
+
+    // ==================== 2. STATE & PERSISTENCE ====================
+    function deepClone(o) { return JSON.parse(JSON.stringify(o)); }
+
+    function createDefaultState() {
+      return {
+        theme: "light",
+        activeTab: "tab-guide",
+        buildDone: {},
+        safetyDone: {},
+        pinoutDone: {},
+        photoDone: {},
+        bom: deepClone(DEFAULT_BOM),
+        bomFilter: "all",
+        bomMembers: 6,
+        labPipeD: 6,
+        labSelectedRow: 1,
+        labFlow: deepClone(SAMPLE_FLOW),
+        labDry: deepClone(SAMPLE_DRY),
+        labV12: deepClone(SAMPLE_V12),
+        team: deepClone(DEFAULT_TEAM),
+        meetings: deepClone(DEFAULT_MEETINGS)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        return Object.assign(createDefaultState(), JSON.parse(raw));
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    let state = loadState();
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ==================== 3. TIỆN ÍCH CHUNG ====================
+    const toastEl = document.getElementById("toast");
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function fmtVnd(n) { return Math.round(n).toLocaleString("vi-VN") + " ₫"; }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); showToast(successMsg); } catch (e) { showToast("Không thể copy tự động!"); }
+      document.body.removeChild(ta);
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function applyTheme() {
+      const isDark = state.theme === "dark";
+      document.documentElement.classList.toggle("dark", isDark);
+      document.getElementById("btnThemeToggle").textContent = isDark ? "☀️ Chế độ sáng" : "🌙 Chế độ tối";
+    }
+
+    function getCanvasColors() {
+      const dark = document.documentElement.classList.contains("dark");
+      return {
+        bg: dark ? "#0f172a" : "#f8fafc",
+        text: dark ? "#e2e8f0" : "#0f172a",
+        muted: dark ? "#94a3b8" : "#475569",
+        grid: dark ? "rgba(148,163,184,0.18)" : "rgba(100,116,139,0.2)",
+        pipeStroke: dark ? "#94a3b8" : "#334155"
+      };
+    }
+
+    function activateTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        const isSel = btn.dataset.tab === tabId;
+        btn.setAttribute("aria-selected", isSel ? "true" : "false");
+        if (isSel && btn.scrollIntoView) {
+          btn.scrollIntoView({ inline: "nearest", block: "nearest" });
+        }
+      });
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        panel.classList.toggle("active", panel.id === tabId);
+      });
+      saveState();
+      if (tabId === "tab-sim") { recomputeSim(); }
+      if (tabId === "tab-lab") { renderLabCompareChart(); }
+    }
+
+    // ==================== 4. TAB 1: LẮP RÁP & AN TOÀN ====================
+    function renderGuide() {
+      let doneCount = 0;
+      document.getElementById("buildStepsList").innerHTML = BUILD_STEPS.map(s => {
+        const done = !!state.buildDone[s.id];
+        if (done) doneCount++;
+        return `<label class="check-item ${done ? "done" : ""}">
+          <input type="checkbox" data-build="${s.id}" ${done ? "checked" : ""}/>
+          <div><div class="check-title">${s.title}</div><div class="check-desc">${s.desc}</div></div>
+        </label>`;
+      }).join("");
+      document.getElementById("buildProgressText").textContent = `${doneCount} / ${BUILD_STEPS.length} bước`;
+      document.getElementById("buildProgressBar").style.width = `${(doneCount / BUILD_STEPS.length) * 100}%`;
+
+      let sfDone = 0;
+      document.getElementById("safetyChecklist").innerHTML = SAFETY_CHECKS.map(s => {
+        const done = !!state.safetyDone[s.id];
+        if (done) sfDone++;
+        return `<label class="check-item ${done ? "done" : ""}">
+          <input type="checkbox" data-safety="${s.id}" ${done ? "checked" : ""}/>
+          <div class="check-title" style="font-size:13px;">${s.title}</div>
+        </label>`;
+      }).join("");
+      const badge = document.getElementById("safetyStatusBadge");
+      if (sfDone === SAFETY_CHECKS.length) {
+        badge.className = "pill pill-green";
+        badge.textContent = "✅ An toàn — Được cắm điện";
+      } else {
+        badge.className = "pill pill-amber";
+        badge.textContent = `Còn thiếu ${SAFETY_CHECKS.length - sfDone} mục`;
+      }
+    }
+
+    // ==================== 5. TAB 2: DANH SÁCH MUA HÀNG ====================
+    function renderBom() {
+      const tbody = document.getElementById("bomTableBody");
+      const filter = state.bomFilter || "all";
+      const q = (document.getElementById("bomSearchInput").value || "").trim().toLowerCase();
+
+      let totalEst = 0, spent = 0, boughtCount = 0;
+      state.bom.forEach(item => {
+        const sub = (Number(item.qty) || 0) * (Number(item.price) || 0);
+        totalEst += sub;
+        if (item.bought) { spent += sub; boughtCount++; }
+      });
+
+      const members = Number(state.bomMembers) || 6;
+      document.getElementById("bomTotalEst").textContent = fmtVnd(totalEst);
+      document.getElementById("bomSpent").textContent = fmtVnd(spent);
+      document.getElementById("bomRemaining").textContent = fmtVnd(totalEst - spent);
+      document.getElementById("bomPerMember").textContent = fmtVnd(totalEst / members);
+      document.getElementById("bomMemberCount").value = String(members);
+      document.getElementById("hdrBomProgress").textContent = `🛒 Đã mua: ${boughtCount}/${state.bom.length} món`;
+
+      const filtered = state.bom.filter(item => {
+        if (filter !== "all" && item.where !== filter) return false;
+        if (q && !(item.name + " " + item.spec + " " + item.note + " " + item.keyword).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      let html = "", lastCat = "";
+      filtered.forEach(item => {
+        if (item.cat !== lastCat) {
+          lastCat = item.cat;
+          html += `<tr class="cat-row"><td colspan="7">${lastCat}</td></tr>`;
+        }
+        const badge = item.where === "shopee"
+          ? `<span class="pill pill-amber">🛍️ Đặt Shopee</span>`
+          : item.where === "local"
+            ? `<span class="pill pill-blue">🏪 Mua lẻ ngoài tiệm</span>`
+            : `<span class="pill pill-green">🏠 Tận dụng / Có sẵn</span>`;
+        const kwBtn = item.keyword
+          ? `<button class="btn btn-xs no-print" data-copy-kw="${item.keyword.replace(/"/g, "&quot;")}" style="margin-top:4px;">📋 Copy từ khóa Shopee</button>`
+          : "";
+        const sub = (Number(item.qty) || 0) * (Number(item.price) || 0);
+        html += `<tr class="${item.bought ? "row-done" : ""}">
+          <td><input type="checkbox" data-bom-bought="${item.id}" ${item.bought ? "checked" : ""} style="width:16px;height:16px;accent-color:var(--green);cursor:pointer;"/></td>
+          <td><strong>${item.name}</strong><div class="check-desc">${item.spec}</div></td>
+          <td>${badge}</td>
+          <td><div style="font-size:12.5px;">${item.note}</div>${kwBtn}</td>
+          <td><input type="number" class="num-xs" min="0" step="1" data-bom-qty="${item.id}" value="${item.qty}"/></td>
+          <td><input type="number" class="num-sm" min="0" step="1000" data-bom-price="${item.id}" value="${item.price}"/></td>
+          <td class="mono" style="font-weight:700;text-align:right;">${fmtVnd(sub)}</td>
+        </tr>`;
+      });
+      tbody.innerHTML = html || `<tr><td colspan="7" style="text-align:center;color:var(--muted);padding:20px;">Không tìm thấy linh kiện phù hợp bộ lọc.</td></tr>`;
+    }
+
+    // ==================== 6. TAB 3: ĐẤU MẠCH & ĐƯỜNG ỐNG ====================
+    function highlightWireGroup(group) {
+      document.querySelectorAll("#wireFilterBar .chip").forEach(c => {
+        c.classList.toggle("active", c.dataset.wire === group);
+      });
+      document.querySelectorAll("#wiringSvg .wire-group").forEach(g => {
+        const paths = g.querySelectorAll(".wire-path");
+        if (group === "all") {
+          g.classList.remove("wire-dim");
+          paths.forEach(p => p.classList.remove("wire-hi"));
+        } else if (g.dataset.group === group) {
+          g.classList.remove("wire-dim");
+          paths.forEach(p => p.classList.add("wire-hi"));
+        } else {
+          g.classList.add("wire-dim");
+          paths.forEach(p => p.classList.remove("wire-hi"));
+        }
+      });
+      document.getElementById("wireInfoBox").innerHTML = WIRE_INFO[group] || WIRE_INFO.all;
+    }
+
+    function renderPinoutChecklist() {
+      document.getElementById("pinoutChecklist").innerHTML = PINOUT_CHECKS.map(p => {
+        const done = !!state.pinoutDone[p.id];
+        return `<label class="check-item ${done ? "done" : ""}">
+          <input type="checkbox" data-pinout="${p.id}" ${done ? "checked" : ""}/>
+          <div class="check-title" style="font-size:13px;">${p.text}</div>
+        </label>`;
+      }).join("");
+    }
+
+    // ==================== 7. TAB 4: MÔ PHỎNG ẢO 24H & TORRICELLI ====================
+    const G_ACC = 9.81;
+    const L_VAP = 2.26e6; // J/kg (nhiệt hóa hơi của nước)
+
+    let simState = {
+      version: "v2",
+      playing: false,
+      animFrame: null,
+      minute: 0,       // 0 .. 1439
+      seriesV1: null,
+      seriesV2: null,
+      dropPhase: 0
+    };
+
+    function getSimParams() {
+      const moistOn = parseFloat(document.getElementById("simOn").value);
+      let moistOff = parseFloat(document.getElementById("simOff").value);
+      if (moistOff <= moistOn + 5) moistOff = Math.min(85, moistOn + 10);
+      return {
+        tempBase: parseFloat(document.getElementById("simTemp").value),
+        rh: parseFloat(document.getElementById("simRh").value),
+        moistOn,
+        moistOff,
+        flowLph: parseFloat(document.getElementById("simFlow").value),
+        pots: parseInt(document.getElementById("simPots").value, 10),
+        diaMm: parseFloat(document.getElementById("simDia").value)
+      };
+    }
+
+    // Chạy mô phỏng 24 giờ (1440 phút, bước 1 phút) cho V1 hoặc V2
+    function simulate24h(p, version) {
+      const isV1 = version === "v1";
+      const k0 = 0.085; // % độ ẩm/phút cơ sở
+      const potWaterCapacityMl = 450; // 100% độ ẩm ứng với ~450 ml nước hữu dụng/chậu
+      const flowMlPerMinPerPot = (p.flowLph * 1000 / 60) / p.pots;
+
+      let trueMoist = 52.0;   // Độ ẩm thực của đất (%)
+      let surfacePool = 0.0;  // Nước đọng trên mặt chưa kịp thấm xuống cảm biến (%)
+      let pumpOn = false;
+      let totalWaterMl = 0;
+      let totalEvapMl = 0;
+      let pumpCycles = 0;
+      let peakMoist = trueMoist;
+      const trace = [];
+
+      for (let m = 0; m < 1440; m++) {
+        // Nhiệt độ biến thiên sin theo ngày đêm: đỉnh lúc 14h (m=840), thấp nhất lúc 2h (m=120)
+        const T = p.tempBase + 5.0 * Math.sin(((m - 480) / 1440) * 2 * Math.PI);
+        const effOn = (!isV1 && T > 32) ? Math.min(p.moistOff - 5, p.moistOn + 5) : p.moistOn;
+
+        // Tốc độ khô của đất theo công thức k = k0*(1 + 0.06*(T - 25))*(1 - RH/150)
+        const kDry = Math.max(0.01, k0 * (1 + 0.06 * (T - 25)) * (1 - p.rh / 150));
+        const evapPct = Math.min(trueMoist, kDry);
+        trueMoist -= evapPct;
+        totalEvapMl += (evapPct / 100) * potWaterCapacityMl * p.pots;
+
+        // Độ ẩm cảm biến đọc được (V1 trễ thấm ~3 phút do nước đọng mặt, V2 tưới xung kịp thấm)
+        const sensedMoist = trueMoist;
+
+        if (!pumpOn && sensedMoist < effOn) {
+          pumpOn = true;
+          pumpCycles++;
+        } else if (pumpOn && sensedMoist >= p.moistOff) {
+          pumpOn = false;
+        }
+
+        let pumpedThisMinMl = 0;
+        if (pumpOn) {
+          // V1 bơm liên tục cả phút; V2 tưới xung 3s bơm / 10s nghỉ (duty = 3/13 ≈ 23%)
+          const duty = isV1 ? 1.0 : (3 / 13);
+          const addedPerPotMl = flowMlPerMinPerPot * duty;
+          pumpedThisMinMl = addedPerPotMl * p.pots;
+          totalWaterMl += pumpedThisMinMl;
+
+          const addedPct = (addedPerPotMl / potWaterCapacityMl) * 100;
+          if (isV1) {
+            // Do bơm quá nhanh, chỉ 30% thấm ngay, 70% đọng lại thấm trễ trong 3 phút tiếp theo -> overshoot!
+            trueMoist += addedPct * 0.30;
+            surfacePool += addedPct * 0.70;
+          } else {
+            // V2 nghỉ 10s mỗi nhịp nên 90% kịp thấm ngay xuống vùng rễ
+            trueMoist += addedPct * 0.90;
+            surfacePool += addedPct * 0.10;
+          }
+        }
+
+        // Nước đọng trên mặt thấm dần xuống cảm biến (hằng số thời gian ~3 phút)
+        const soak = surfacePool * 0.33;
+        trueMoist = Math.min(100, trueMoist + soak);
+        surfacePool = Math.max(0, surfacePool - soak);
+
+        if (trueMoist > peakMoist) peakMoist = trueMoist;
+
+        trace.push({
+          m,
+          T,
+          moist: trueMoist,
+          pump: pumpOn,
+          tankPct: Math.max(5, 100 - (totalWaterMl / 5000) * 100)
+        });
+      }
+
+      const evapKg = totalEvapMl / 1000;
+      const qVapKj = (evapKg * L_VAP) / 1000; // kJ
+
+      return {
+        trace,
+        totalWaterL: totalWaterMl / 1000,
+        totalEvapL: totalEvapMl / 1000,
+        qVapKj,
+        pumpCycles,
+        peakMoist
+      };
+    }
+
+    function recomputeSim() {
+      const p = getSimParams();
+      document.getElementById("simTempVal").textContent = p.tempBase + " °C";
+      document.getElementById("simRhVal").textContent = p.rh + " %";
+      document.getElementById("simOnVal").textContent = p.moistOn + " %";
+      document.getElementById("simOffVal").textContent = p.moistOff + " %";
+      document.getElementById("simFlowVal").textContent = p.flowLph + " L/h";
+      document.getElementById("simPotsVal").textContent = p.pots + " chậu";
+      document.getElementById("simDiaVal").textContent = p.diaMm + " mm";
+
+      simState.seriesV1 = simulate24h(p, "v1");
+      simState.seriesV2 = simulate24h(p, "v2");
+
+      const active = simState.version === "v1" ? simState.seriesV1 : simState.seriesV2;
+      document.getElementById("simReadWater").textContent = active.totalWaterL.toFixed(2) + " L";
+      document.getElementById("simReadCycles").textContent = `${active.pumpCycles} chu kỳ tưới (${simState.version.toUpperCase()})`;
+      document.getElementById("simReadPeak").textContent = active.peakMoist.toFixed(1) + " %";
+      document.getElementById("simReadEvap").textContent = active.totalEvapL.toFixed(2) + " L";
+      document.getElementById("simReadQ").textContent = active.qVapKj.toFixed(0) + " kJ";
+
+      drawSimScene();
+      drawMoistChart(p);
+      drawTorrChart(p);
+    }
+
+    function drawSimScene() {
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const c = getCanvasColors();
+      const p = getSimParams();
+      const active = simState.version === "v1" ? simState.seriesV1 : simState.seriesV2;
+      if (!active) return;
+
+      const idx = Math.min(1439, Math.floor(simState.minute));
+      const snap = active.trace[idx];
+      const hh = String(Math.floor(idx / 60)).padStart(2, "0");
+      const mm = String(idx % 60).padStart(2, "0");
+      document.getElementById("simClockPill").textContent = `${hh}:${mm} • T=${snap.T.toFixed(1)}°C`;
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = c.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      // Table top
+      ctx.fillStyle = "#b45309";
+      ctx.fillRect(18, 212, W - 36, 14);
+
+      // Tank 5L
+      const tx = 36, ty = 78, tw = 128, th = 132;
+      ctx.fillStyle = "rgba(148,163,184,0.12)";
+      ctx.strokeStyle = c.pipeStroke;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, 10); ctx.fill(); ctx.stroke();
+
+      const waterH = Math.max(12, (snap.tankPct / 100) * (th - 16));
+      ctx.fillStyle = "rgba(2, 132, 199, 0.35)";
+      ctx.fillRect(tx + 3, ty + th - waterH - 2, tw - 6, waterH);
+
+      ctx.fillStyle = c.text; ctx.font = "bold 10.5px Segoe UI, sans-serif"; ctx.textAlign = "left";
+      ctx.fillText(`CAN 5L (${snap.tankPct.toFixed(0)}%)`, tx + 8, ty + 18);
+      ctx.textAlign = "center";
+
+      // Pump inside tank
+      const px = tx + tw - 54, py = ty + th - 36;
+      ctx.fillStyle = snap.pump ? "#10b981" : "#f59e0b";
+      ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.8;
+      ctx.beginPath(); ctx.roundRect(px, py, 44, 28, 5); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#ffffff"; ctx.font = "bold 9.5px Segoe UI, sans-serif";
+      ctx.fillText(snap.pump ? "ON" : "OFF", px + 22, py + 18);
+
+      // Pipe line from pump to pots
+      const pipeEnd = 265 + (p.pots - 1) * 120;
+      ctx.strokeStyle = snap.pump ? "#0ea5e9" : "#64748b";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(px + 22, py);
+      ctx.lineTo(px + 22, 42);
+      ctx.lineTo(265, 42);
+      ctx.lineTo(265, 92);
+      ctx.lineTo(pipeEnd, 92);
+      ctx.stroke();
+
+      // Pots + droplets
+      for (let i = 0; i < p.pots; i++) {
+        const cx = 265 + i * 120;
+        // Branch stem
+        ctx.strokeStyle = snap.pump ? "#0ea5e9" : "#64748b";
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx, 92); ctx.lineTo(cx, 126); ctx.stroke();
+
+        // Falling droplets when pump ON
+        if (snap.pump) {
+          ctx.fillStyle = "#0284c7";
+          for (let d = 0; d < 2; d++) {
+            const dy = 130 + ((simState.dropPhase + d * 14) % 26);
+            ctx.beginPath(); ctx.arc(cx, dy, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+
+        // Pot body
+        ctx.fillStyle = "#d97706";
+        ctx.strokeStyle = "#78350f"; ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(cx - 38, 158);
+        ctx.lineTo(cx + 38, 158);
+        ctx.lineTo(cx + 28, 211);
+        ctx.lineTo(cx - 28, 211);
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Soil top color shifts from light dry brown to dark wet brown
+        const wetness = Math.min(1, snap.moist / 80);
+        const r = Math.round(180 - wetness * 110);
+        const g = Math.round(130 - wetness * 85);
+        const b = Math.round(80 - wetness * 50);
+        ctx.fillStyle = `rgb(${r},${g},${b})`;
+        ctx.fillRect(cx - 34, 158, 68, 12);
+
+        // Simple green leaves
+        ctx.fillStyle = "#16a34a";
+        ctx.beginPath(); ctx.ellipse(cx - 10, 146, 12, 6, -0.4, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(cx + 10, 146, 12, 6, 0.4, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = "#ffffff"; ctx.font = "bold 10.5px Consolas, monospace";
+        ctx.fillText(`Chậu ${i + 1}`, cx, 190);
+        if (i === 0) {
+          ctx.font = "9.5px Consolas, monospace";
+          ctx.fillText(`${snap.moist.toFixed(0)}%`, cx, 204);
+        }
+      }
+
+      // Simulated LCD 1602 (top-right)
+      const lx = W - 266, ly = 14, lw = 248, lh = 58;
+      ctx.fillStyle = "#14532d";
+      ctx.strokeStyle = "#334155"; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.roundRect(lx, ly, lw, lh, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = "#bbf7d0"; ctx.font = "bold 13px Consolas, monospace"; ctx.textAlign = "left";
+      ctx.fillText(`Am:${snap.moist.toFixed(0)}%  T:${snap.T.toFixed(1)}C`, lx + 12, ly + 25);
+      ctx.fillText(`Bom:${snap.pump ? "ON " : "OFF"} (${simState.version.toUpperCase()}) ${hh}:${mm}`, lx + 12, ly + 46);
+      ctx.textAlign = "center";
+    }
+
+    function drawMoistChart(p) {
+      const canvas = document.getElementById("simMoistCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const c = getCanvasColors();
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+
+      const pad = { l: 42, r: 14, t: 24, b: 32 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+      const sx = m => pad.l + (m / 1440) * cw;
+      const sy = v => pad.t + ch - (v / 100) * ch;
+
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+      for (let v = 0; v <= 100; v += 25) {
+        const y = sy(v);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = "10px Consolas, monospace"; ctx.textAlign = "right";
+        ctx.fillText(v + "%", pad.l - 5, y + 3);
+      }
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+      // Threshold lines
+      ctx.setLineDash([4, 3]);
+      ctx.strokeStyle = "#dc2626";
+      ctx.beginPath(); ctx.moveTo(pad.l, sy(p.moistOn)); ctx.lineTo(W - pad.r, sy(p.moistOn)); ctx.stroke();
+      ctx.strokeStyle = "#0284c7";
+      ctx.beginPath(); ctx.moveTo(pad.l, sy(p.moistOff)); ctx.lineTo(W - pad.r, sy(p.moistOff)); ctx.stroke();
+      ctx.setLineDash([]);
+
+      function plotTrace(series, color, dashed) {
+        ctx.beginPath();
+        for (let i = 0; i < series.trace.length; i += 6) {
+          const pt = series.trace[i];
+          if (i === 0) ctx.moveTo(sx(pt.m), sy(pt.moist));
+          else ctx.lineTo(sx(pt.m), sy(pt.moist));
+        }
+        ctx.strokeStyle = color; ctx.lineWidth = 2.2;
+        if (dashed) ctx.setLineDash([5, 3]);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+      plotTrace(simState.seriesV1, "#f59e0b", true);
+      plotTrace(simState.seriesV2, "#059669", false);
+
+      // Current time cursor
+      const curX = sx(simState.minute);
+      ctx.strokeStyle = "rgba(2,132,199,0.5)"; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(curX, pad.t); ctx.lineTo(curX, H - pad.b); ctx.stroke();
+
+      ctx.fillStyle = c.muted; ctx.font = "10px Segoe UI, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText("Thời gian 0h → 24h (Đỏ: Bật | Xanh: Tắt)", pad.l + cw / 2, H - 8);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#059669"; ctx.fillText("━━ V2 (Xung)", pad.l + 6, 15);
+      ctx.fillStyle = "#f59e0b"; ctx.fillText("┄┄ V1 (Liên tục)", pad.l + 115, 15);
+    }
+
+    function drawTorrChart(p) {
+      const canvas = document.getElementById("simTorrCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const c = getCanvasColors();
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+
+      const pad = { l: 46, r: 14, t: 24, b: 32 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+
+      const dM = p.diaMm * 1e-3;
+      const A = Math.PI * dM * dM / 4;
+      const hMin = 0.2, hMax = 1.5;
+      const qMax = A * Math.sqrt(2 * G_ACC * hMax) * 1e6 * 1.15; // ml/s
+
+      const sx = h => pad.l + ((h - hMin) / (hMax - hMin)) * cw;
+      const sy = q => pad.t + ch - (q / qMax) * ch;
+
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (ch / 4) * i;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = "10px Consolas, monospace"; ctx.textAlign = "right";
+        ctx.fillText((qMax * (1 - i / 4)).toFixed(0), pad.l - 5, y + 3);
+      }
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.3;
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+      // Theoretical Q = A*sqrt(2gh)
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const h = hMin + (hMax - hMin) * (i / 40);
+        const q = A * Math.sqrt(2 * G_ACC * h) * 1e6;
+        if (i === 0) ctx.moveTo(sx(h), sy(q)); else ctx.lineTo(sx(h), sy(q));
+      }
+      ctx.strokeStyle = "#0284c7"; ctx.lineWidth = 2.4; ctx.stroke();
+
+      // Realistic Q with loss factor k = 0.62
+      ctx.beginPath();
+      for (let i = 0; i <= 40; i++) {
+        const h = hMin + (hMax - hMin) * (i / 40);
+        const q = 0.62 * A * Math.sqrt(2 * G_ACC * h) * 1e6;
+        if (i === 0) ctx.moveTo(sx(h), sy(q)); else ctx.lineTo(sx(h), sy(q));
+      }
+      ctx.strokeStyle = "#059669"; ctx.lineWidth = 2.2; ctx.setLineDash([5, 3]); ctx.stroke(); ctx.setLineDash([]);
+
+      const v1m = Math.sqrt(2 * G_ACC * 1.0);
+      ctx.fillStyle = c.muted; ctx.font = "10px Segoe UI, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(`Chiều cao bình h (0.2 → 1.5 m) • d=${p.diaMm}mm (v@1m = ${v1m.toFixed(2)} m/s)`, pad.l + cw / 2, H - 8);
+      ctx.textAlign = "left";
+      ctx.fillStyle = "#0284c7"; ctx.fillText("━━ Q lý thuyết (ml/s)", pad.l + 6, 15);
+      ctx.fillStyle = "#059669"; ctx.fillText("┄┄ Q thực tế (k≈0.62)", pad.l + 150, 15);
+    }
+
+    function simLoop() {
+      if (!simState.playing) return;
+      simState.minute = (simState.minute + 8) % 1440;
+      simState.dropPhase = (simState.dropPhase + 2) % 28;
+      drawSimScene();
+      drawMoistChart(getSimParams());
+      simState.animFrame = requestAnimationFrame(simLoop);
+    }
+
+    // ==================== 8. TAB 5: NHẬP SỐ LIỆU THỰC NGHIỆM ====================
+    function calcFlowRow(row, pipeDMm) {
+      const dM = (pipeDMm || 6) * 1e-3;
+      const A = Math.PI * dM * dM / 4; // m^2
+      const vTorr = Math.sqrt(2 * G_ACC * Math.max(0, row.h));
+
+      const qs = row.trials
+        .map(pair => (Number(pair[0]) > 0 && Number(pair[1]) > 0) ? Number(pair[0]) / Number(pair[1]) : 0)
+        .filter(q => q > 0);
+      if (qs.length === 0) {
+        return { A, vTorr, qMean: 0, qErr: 0, qLph: 0, vReal: 0, kEff: 0, hasData: false };
+      }
+      const qMean = qs.reduce((a, b) => a + b, 0) / qs.length; // ml/s
+      const qErr = qs.length > 1
+        ? Math.sqrt(qs.reduce((s, q) => s + Math.pow(q - qMean, 2), 0) / (qs.length - 1))
+        : 0;
+      const qLph = qMean * 3.6;
+      const vReal = (qMean * 1e-6) / A; // m/s
+      const kEff = vTorr > 0 ? vReal / vTorr : 0;
+      return { A, vTorr, qMean, qErr, qLph, vReal, kEff, hasData: true };
+    }
+
+    function renderLab() {
+      document.getElementById("labPipeD").value = state.labPipeD;
+      const tbodyA = document.getElementById("labFlowBody");
+      tbodyA.innerHTML = state.labFlow.map((row, rIdx) => {
+        const c = calcFlowRow(row, state.labPipeD);
+        const sel = rIdx === state.labSelectedRow;
+        return `<tr data-flow-row="${rIdx}" style="cursor:pointer;${sel ? "background:var(--primary-soft);" : ""}">
+          <td class="mono" style="font-weight:700;">${row.h.toFixed(2)} m</td>
+          <td><input type="number" class="num-xs" data-fl="${rIdx}-0-0" value="${row.trials[0][0] || ""}"/></td>
+          <td><input type="number" class="num-xs" step="0.1" data-fl="${rIdx}-0-1" value="${row.trials[0][1] || ""}"/></td>
+          <td><input type="number" class="num-xs" data-fl="${rIdx}-1-0" value="${row.trials[1][0] || ""}"/></td>
+          <td><input type="number" class="num-xs" step="0.1" data-fl="${rIdx}-1-1" value="${row.trials[1][1] || ""}"/></td>
+          <td><input type="number" class="num-xs" data-fl="${rIdx}-2-0" value="${row.trials[2][0] || ""}"/></td>
+          <td><input type="number" class="num-xs" step="0.1" data-fl="${rIdx}-2-1" value="${row.trials[2][1] || ""}"/></td>
+          <td class="mono" style="font-weight:700;">${c.hasData ? `${c.qMean.toFixed(1)} ± ${c.qErr.toFixed(1)}` : "—"}</td>
+          <td class="mono" style="color:var(--primary);font-weight:700;">${c.hasData ? c.qLph.toFixed(1) : "—"}</td>
+          <td class="mono">${c.hasData ? c.vReal.toFixed(2) : "—"}</td>
+          <td class="mono">${c.vTorr.toFixed(2)}</td>
+          <td class="mono" style="font-weight:700;color:var(--green);">${c.hasData ? (c.kEff * 100).toFixed(1) + "%" : "—"}</td>
+        </tr>`;
+      }).join("");
+
+      // Worked formula box for selected row of Table A
+      const idx = Math.min(state.labSelectedRow || 0, state.labFlow.length - 1);
+      const r = state.labFlow[idx];
+      const cf = calcFlowRow(r, state.labPipeD);
+      document.getElementById("labFormulaBox").textContent =
+`[BÀI GIẢI MẪU BẢNG A — CHIỀU CAO CỘT ÁP h = ${r.h.toFixed(2)} m]
+1) Tiết diện ống ra (d = ${state.labPipeD} mm = ${(state.labPipeD/1000).toFixed(4)} m):
+   A = π·d² / 4 = ${(cf.A * 1e6).toFixed(2)} mm² = ${cf.A.toExponential(3)} m²
+
+2) Lưu lượng trung bình đo bằng ca đong:
+   Q̄ = (V / t)_tb = ${cf.hasData ? cf.qMean.toFixed(2) + " ± " + cf.qErr.toFixed(2) + " ml/s = " + cf.qLph.toFixed(1) + " L/h" : "(chưa nhập số liệu)"}
+
+3) Vận tốc thực tế (Phương trình liên tục Q = A·v):
+   v_thực = Q̄ / A = ${cf.hasData ? cf.vReal.toFixed(2) + " m/s" : "—"}
+
+4) So sánh vận tốc lý thuyết Torricelli (Bernoulli):
+   v_lt = √(2·g·h) = √(2 × 9.81 × ${r.h.toFixed(2)}) = ${cf.vTorr.toFixed(2)} m/s
+   Hệ số lưu lượng k = v_thực / v_lt = ${cf.hasData ? (cf.kEff * 100).toFixed(1) + " %" : "—"}
+   → Nhận xét: v_thực < v_lt do ma sát nhớt thành ống và tổn thất qua cút/tê.`;
+
+      // Table B: Drying rate vs Temperature
+      const tbodyB = document.getElementById("labDryBody");
+      let maxRate = 0, maxTemp = 0;
+      tbodyB.innerHTML = state.labDry.map((d, i) => {
+        let rateStr = "—";
+        if (i > 0 && d.moist > 0 && state.labDry[i - 1].moist > 0) {
+          const rate = (state.labDry[i - 1].moist - d.moist) / 2.0; // mỗi mốc cách 2h
+          rateStr = rate.toFixed(1) + " %/h";
+          if (rate > maxRate) { maxRate = rate; maxTemp = d.temp; }
+        }
+        return `<tr>
+          <td><input type="text" data-dry="${i}-hr" value="${d.hr}" style="width:66px;"/></td>
+          <td><input type="number" class="num-xs" data-dry="${i}-moist" value="${d.moist || ""}"/></td>
+          <td><input type="number" class="num-xs" data-dry="${i}-temp" value="${d.temp || ""}"/></td>
+          <td><input type="number" class="num-xs" data-dry="${i}-rh" value="${d.rh || ""}"/></td>
+          <td class="mono" style="font-weight:700;color:var(--amber);">${rateStr}</td>
+        </tr>`;
+      }).join("");
+      document.getElementById("labDryNote").innerHTML = maxRate > 0
+        ? `<strong>Nhận xét Nhiệt động lực học:</strong> Tốc độ khô đất đạt cực đại <strong>${maxRate.toFixed(1)} %/giờ</strong> vào khung giờ nắng nóng nhất (<strong>${maxTemp}°C</strong>, độ ẩm KK thấp) do tốc độ bay hơi tăng mạnh theo nhiệt độ.`
+        : "Nhập số liệu đo độ ẩm đất & DHT11 theo từng mốc 2 giờ để tính tốc độ khô.";
+
+      // Table C: V1 vs V2 comparison
+      const tbodyC = document.getElementById("labV12Body");
+      tbodyC.innerHTML = state.labV12.map((item, i) => {
+        let diffText = "—";
+        if (item.v1 > 0 && item.v2 > 0) {
+          const pct = ((item.v1 - item.v2) / item.v1) * 100;
+          if (item.key === "water") {
+            diffText = pct >= 0 ? `Tiết kiệm ${pct.toFixed(1)}%` : `Tăng ${(-pct).toFixed(1)}%`;
+          } else if (item.key === "over") {
+            diffText = `Giảm ${(item.v1 - item.v2).toFixed(0)}% overshoot`;
+          } else {
+            diffText = "Chia nhỏ nhịp đều hơn";
+          }
+        }
+        return `<tr>
+          <td><strong>${item.label}</strong></td>
+          <td><input type="number" class="num-sm" data-v12="${i}-v1" value="${item.v1 || ""}"/> ${item.unit}</td>
+          <td><input type="number" class="num-sm" data-v12="${i}-v2" value="${item.v2 || ""}"/> ${item.unit}</td>
+          <td class="mono" style="font-weight:700;color:var(--green);">${diffText}</td>
+        </tr>`;
+      }).join("");
+
+      renderLabCompareChart();
+    }
+
+    function renderLabCompareChart() {
+      const canvas = document.getElementById("labCompareCanvas");
+      const ctx = canvas.getContext("2d");
+      const W = canvas.width, H = canvas.height;
+      const c = getCanvasColors();
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = c.bg; ctx.fillRect(0, 0, W, H);
+
+      const pad = { l: 46, r: 16, t: 30, b: 36 };
+      const cw = W - pad.l - pad.r, ch = H - pad.t - pad.b;
+
+      const water = state.labV12[0];
+      const over = state.labV12[1];
+      const items = [
+        { label: "Nước 24h (×10 ml)", v1: (water.v1 || 0) / 10, v2: (water.v2 || 0) / 10, raw1: water.v1 + "ml", raw2: water.v2 + "ml" },
+        { label: "Độ ẩm đỉnh (%)", v1: over.v1 || 0, v2: over.v2 || 0, raw1: over.v1 + "%", raw2: over.v2 + "%" }
+      ];
+      const maxVal = Math.max(100, ...items.flatMap(x => [x.v1, x.v2])) * 1.18;
+
+      ctx.strokeStyle = c.grid; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + (ch / 4) * i;
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(W - pad.r, y); ctx.stroke();
+      }
+      ctx.strokeStyle = c.muted; ctx.lineWidth = 1.4;
+      ctx.beginPath(); ctx.moveTo(pad.l, pad.t); ctx.lineTo(pad.l, H - pad.b); ctx.lineTo(W - pad.r, H - pad.b); ctx.stroke();
+
+      const slotW = cw / items.length;
+      const barW = 46;
+      items.forEach((it, i) => {
+        const cx = pad.l + slotW * i + slotW / 2;
+        const h1 = (it.v1 / maxVal) * ch;
+        const h2 = (it.v2 / maxVal) * ch;
+
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(cx - barW - 6, pad.t + ch - h1, barW, h1);
+        ctx.fillStyle = c.text; ctx.font = "bold 10.5px Consolas, monospace"; ctx.textAlign = "center";
+        ctx.fillText(it.raw1, cx - barW / 2 - 6, pad.t + ch - h1 - 5);
+
+        ctx.fillStyle = "#059669";
+        ctx.fillRect(cx + 6, pad.t + ch - h2, barW, h2);
+        ctx.fillStyle = c.text;
+        ctx.fillText(it.raw2, cx + barW / 2 + 6, pad.t + ch - h2 - 5);
+
+        ctx.fillStyle = c.muted; ctx.font = "bold 11px Segoe UI, sans-serif";
+        ctx.fillText(it.label, cx, H - 12);
+      });
+
+      ctx.textAlign = "left"; ctx.font = "bold 11px Segoe UI, sans-serif";
+      ctx.fillStyle = "#f59e0b"; ctx.fillText("■ Version 1 (Liên tục)", pad.l + 6, 17);
+      ctx.fillStyle = "#059669"; ctx.fillText("■ Version 2 (Tưới xung)", pad.l + 170, 17);
+    }
+
+    // ==================== 9. TAB 7: CDIO & BẢO VỆ ====================
+    function renderCdio() {
+      let sumPct = 0;
+      document.getElementById("teamTableBody").innerHTML = state.team.map((m, i) => {
+        sumPct += Number(m.pct) || 0;
+        return `<tr>
+          <td class="mono">${i + 1}</td>
+          <td><input type="text" data-team-name="${i}" value="${m.name.replace(/"/g, "&quot;")}" style="width:100%;min-width:145px;"/></td>
+          <td><textarea class="role-input" rows="2" data-team-role="${i}">${m.role}</textarea></td>
+          <td><input type="number" class="num-xs" min="0" max="100" data-team-pct="${i}" value="${m.pct}"/></td>
+        </tr>`;
+      }).join("");
+      document.getElementById("teamTotalPct").textContent = (sumPct / state.team.length).toFixed(0) + "%";
+
+      document.getElementById("cdioPhotoChecklist").innerHTML = CDIO_PHOTOS.map(ph => {
+        const done = !!state.photoDone[ph.id];
+        return `<label class="check-item ${done ? "done" : ""}" style="padding:7px 10px;">
+          <input type="checkbox" data-photo="${ph.id}" ${done ? "checked" : ""}/>
+          <div class="check-title" style="font-size:12.5px;">${ph.title}</div>
+        </label>`;
+      }).join("");
+
+      document.getElementById("meetingList").innerHTML = state.meetings.map((mt, i) => `
+        <div class="check-item ${mt.photo ? "done" : ""}" style="align-items:center;">
+          <input type="checkbox" data-mt-photo="${i}" ${mt.photo ? "checked" : ""} title="Đã chụp ảnh nhóm + biên bản"/>
+          <input type="text" data-mt-date="${i}" value="${mt.date.replace(/"/g, "&quot;")}" style="width:80px;font-weight:600;"/>
+          <input type="text" data-mt-topic="${i}" value="${mt.topic.replace(/"/g, "&quot;")}" style="flex:1;min-width:160px;"/>
+        </div>`).join("");
+
+      document.getElementById("qaAccordion").innerHTML = QA_LIST.map((item, idx) => `
+        <details class="qa-item" ${idx === 0 ? "open" : ""}>
+          <summary>${item.q}</summary>
+          <div class="qa-body">${item.a}</div>
+        </details>`).join("");
+    }
+
+    // ==================== 10. GẮN SỰ KIỆN & KHỞI TẠO ====================
+    function bindEvents() {
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        state.theme = state.theme === "dark" ? "light" : "dark";
+        applyTheme(); saveState(); recomputeSim(); renderLabCompareChart();
+      });
+      document.getElementById("btnPrint").addEventListener("click", () => window.print());
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        if (!confirm("Đặt lại toàn bộ dữ liệu về mặc định?")) return;
+        state = createDefaultState();
+        saveState(); initUI();
+        showToast("Đã đặt lại dữ liệu mặc định!");
+      });
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => activateTab(btn.dataset.tab));
+      });
+
+      // Tab 1
+      document.getElementById("buildStepsList").addEventListener("change", e => {
+        if (e.target.dataset.build) { state.buildDone[e.target.dataset.build] = e.target.checked; saveState(); renderGuide(); }
+      });
+      document.getElementById("safetyChecklist").addEventListener("change", e => {
+        if (e.target.dataset.safety) { state.safetyDone[e.target.dataset.safety] = e.target.checked; saveState(); renderGuide(); }
+      });
+
+      // Tab 2 BOM
+      document.getElementById("bomFilterBar").addEventListener("click", e => {
+        const chip = e.target.closest(".chip");
+        if (!chip) return;
+        state.bomFilter = chip.dataset.filter;
+        document.querySelectorAll("#bomFilterBar .chip").forEach(c => c.classList.toggle("active", c === chip));
+        saveState(); renderBom();
+      });
+      document.getElementById("bomSearchInput").addEventListener("input", renderBom);
+      document.getElementById("bomMemberCount").addEventListener("change", e => {
+        state.bomMembers = Number(e.target.value) || 6; saveState(); renderBom();
+      });
+      document.getElementById("bomTableBody").addEventListener("change", e => {
+        const id = e.target.dataset.bomBought || e.target.dataset.bomQty || e.target.dataset.bomPrice;
+        if (!id) return;
+        const item = state.bom.find(x => x.id === id);
+        if (!item) return;
+        if (e.target.dataset.bomBought) item.bought = e.target.checked;
+        if (e.target.dataset.bomQty) item.qty = Math.max(0, Number(e.target.value) || 0);
+        if (e.target.dataset.bomPrice) item.price = Math.max(0, Number(e.target.value) || 0);
+        saveState(); renderBom();
+      });
+      document.getElementById("bomTableBody").addEventListener("click", e => {
+        const btn = e.target.closest("[data-copy-kw]");
+        if (btn) copyText(btn.dataset.copyKw, "📋 Đã copy từ khóa dán lên Shopee!");
+      });
+      document.getElementById("btnCopyZalo").addEventListener("click", () => {
+        const shopee = state.bom.filter(x => x.where === "shopee" && !x.bought);
+        const local = state.bom.filter(x => x.where === "local" && !x.bought);
+        const total = state.bom.reduce((s, x) => s + x.qty * x.price, 0);
+        let txt = `🌱 DANH SÁCH MUA ĐỒ — HỆ THỐNG TƯỚI NƯỚC TỰ ĐỘNG\nTổng dự toán: ${fmtVnd(total)} (~${fmtVnd(total / state.bomMembers)}/người)\n\n`;
+        txt += `🛍️ ĐẶT SHOPEE (gom 1 shop, còn ${shopee.length} món):\n` + shopee.map((x, i) => `${i + 1}. ${x.name} (SL: ${x.qty}) - Từ khóa: "${x.keyword}"`).join("\n");
+        txt += `\n\n🏪 MUA LẺ GẦN TRƯỜNG (còn ${local.length} món):\n` + local.map((x, i) => `${i + 1}. ${x.name} (SL: ${x.qty})`).join("\n");
+        copyText(txt, "📋 Đã copy danh sách — dán gửi nhóm Zalo ngay!");
+      });
+      document.getElementById("btnExportBomCsv").addEventListener("click", () => {
+        const header = "\uFEFFNhóm,Tên linh kiện,Thông số,Nơi mua,Từ khóa Shopee,Số lượng,Đơn giá,Thành tiền,Đã mua\n";
+        const body = state.bom.map(x => [x.cat, x.name, x.spec, x.where, x.keyword, x.qty, x.price, x.qty * x.price, x.bought ? "Rồi" : "Chưa"].map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        downloadFile("danh_sach_mua_tuoi_nuoc.csv", header + body, "text/csv;charset=utf-8");
+        showToast("⬇️ Đã tải file CSV danh sách mua hàng!");
+      });
+
+      // Tab 3 Wiring & Pipe SVG
+      document.getElementById("wireFilterBar").addEventListener("click", e => {
+        const chip = e.target.closest(".chip");
+        if (chip) highlightWireGroup(chip.dataset.wire);
+      });
+      document.getElementById("wiringSvg").addEventListener("click", e => {
+        const node = e.target.closest(".svg-node");
+        if (node && node.dataset.node) {
+          document.getElementById("wireInfoBox").innerHTML = WIRE_INFO[node.dataset.node] || WIRE_INFO.all;
+        }
+      });
+      document.getElementById("pipeSvg").addEventListener("click", e => {
+        const node = e.target.closest(".svg-node");
+        if (node && node.dataset.pipe) {
+          document.getElementById("pipeInfoBox").innerHTML = PIPE_INFO[node.dataset.pipe] || "";
+        }
+      });
+      document.getElementById("pinoutChecklist").addEventListener("change", e => {
+        if (e.target.dataset.pinout) { state.pinoutDone[e.target.dataset.pinout] = e.target.checked; saveState(); renderPinoutChecklist(); }
+      });
+
+      // Tab 4 Sim
+      ["simTemp", "simRh", "simOn", "simOff", "simFlow", "simPots", "simDia"].forEach(id => {
+        document.getElementById(id).addEventListener("input", recomputeSim);
+      });
+      document.getElementById("simVer1").addEventListener("click", () => {
+        simState.version = "v1";
+        document.getElementById("simVer1").classList.add("active");
+        document.getElementById("simVer2").classList.remove("active");
+        recomputeSim();
+      });
+      document.getElementById("simVer2").addEventListener("click", () => {
+        simState.version = "v2";
+        document.getElementById("simVer2").classList.add("active");
+        document.getElementById("simVer1").classList.remove("active");
+        recomputeSim();
+      });
+      document.getElementById("btnSimPlay").addEventListener("click", () => {
+        if (!simState.playing) {
+          simState.playing = true;
+          simLoop();
+          showToast("▶ Đang chạy mô phỏng 24h ngày–đêm...");
+        }
+      });
+      document.getElementById("btnSimPause").addEventListener("click", () => {
+        simState.playing = false;
+        if (simState.animFrame) cancelAnimationFrame(simState.animFrame);
+      });
+      document.getElementById("btnSimReset").addEventListener("click", () => {
+        simState.playing = false;
+        if (simState.animFrame) cancelAnimationFrame(simState.animFrame);
+        simState.minute = 0;
+        recomputeSim();
+      });
+
+      // Tab 5 Lab
+      document.getElementById("labPipeD").addEventListener("input", e => {
+        state.labPipeD = Math.max(1, parseFloat(e.target.value) || 6);
+        saveState(); renderLab();
+      });
+      document.getElementById("labFlowBody").addEventListener("input", e => {
+        if (!e.target.dataset.fl) return;
+        const [r, t, k] = e.target.dataset.fl.split("-").map(Number);
+        state.labFlow[r].trials[t][k] = parseFloat(e.target.value) || 0;
+        saveState(); renderLab();
+      });
+      document.getElementById("labFlowBody").addEventListener("click", e => {
+        const tr = e.target.closest("tr[data-flow-row]");
+        if (tr) { state.labSelectedRow = Number(tr.dataset.flowRow); saveState(); renderLab(); }
+      });
+      document.getElementById("labDryBody").addEventListener("input", e => {
+        if (!e.target.dataset.dry) return;
+        const [i, field] = e.target.dataset.dry.split("-");
+        state.labDry[Number(i)][field] = field === "hr" ? e.target.value : (parseFloat(e.target.value) || 0);
+        saveState(); renderLab();
+      });
+      document.getElementById("labV12Body").addEventListener("input", e => {
+        if (!e.target.dataset.v12) return;
+        const [i, field] = e.target.dataset.v12.split("-");
+        state.labV12[Number(i)][field] = parseFloat(e.target.value) || 0;
+        saveState(); renderLab();
+      });
+      document.getElementById("btnLabClear").addEventListener("click", () => {
+        state.labFlow.forEach(r => r.trials = [[0, 0], [0, 0], [0, 0]]);
+        state.labDry.forEach(d => { d.moist = 0; d.temp = 0; d.rh = 0; });
+        state.labV12.forEach(x => { x.v1 = 0; x.v2 = 0; });
+        saveState(); renderLab();
+        showToast("🧹 Đã xóa số liệu mẫu — sẵn sàng nhập số đo thật!");
+      });
+      document.getElementById("btnLabRestore").addEventListener("click", () => {
+        state.labFlow = deepClone(SAMPLE_FLOW);
+        state.labDry = deepClone(SAMPLE_DRY);
+        state.labV12 = deepClone(SAMPLE_V12);
+        saveState(); renderLab();
+        showToast("↺ Đã khôi phục bộ số liệu mẫu!");
+      });
+      document.getElementById("btnLabExportCsv").addEventListener("click", () => {
+        let csv = "\uFEFFBẢNG A: ĐO LƯU LƯỢNG TORRICELLI\nh (m),Q_tb (ml/s),Sai số (ml/s),Q (L/h),v_thực (m/s),v_Torricelli (m/s),Hệ số k (%)\n";
+        state.labFlow.forEach(r => {
+          const c = calcFlowRow(r, state.labPipeD);
+          csv += [r.h, c.qMean.toFixed(2), c.qErr.toFixed(2), c.qLph.toFixed(1), c.vReal.toFixed(2), c.vTorr.toFixed(2), (c.kEff * 100).toFixed(1)].join(",") + "\n";
+        });
+        csv += "\nBẢNG B: ĐỘ ẨM ĐẤT THEO THỜI GIAN\nGiờ,Độ ẩm đất (%),Nhiệt độ (°C),Ẩm KK (%)\n";
+        state.labDry.forEach(d => { csv += [d.hr, d.moist, d.temp, d.rh].join(",") + "\n"; });
+        csv += "\nBẢNG C: SO SÁNH V1 VS V2\nChỉ tiêu,V1,V2\n";
+        state.labV12.forEach(x => { csv += [`"${x.label}"`, x.v1, x.v2].join(",") + "\n"; });
+        downloadFile("so_lieu_thuc_nghiem_tuoi_nuoc.csv", csv, "text/csv;charset=utf-8");
+        showToast("⬇️ Đã xuất toàn bộ 3 bảng số liệu CSV!");
+      });
+
+      // Tab 6 Code
+      document.getElementById("btnCopyArduino").addEventListener("click", () => {
+        copyText(ARDUINO_CODE, "📋 Đã copy toàn bộ Code Arduino!");
+      });
+      document.getElementById("btnDownloadIno").addEventListener("click", () => {
+        downloadFile("tuoi_cay_tu_dong.ino", ARDUINO_CODE, "text/plain;charset=utf-8");
+        showToast("⬇️ Đã tải file tuoi_cay_tu_dong.ino!");
+      });
+
+      // Tab 7 CDIO
+      document.getElementById("teamTableBody").addEventListener("input", e => {
+        if (e.target.dataset.teamName !== undefined) state.team[Number(e.target.dataset.teamName)].name = e.target.value;
+        if (e.target.dataset.teamRole !== undefined) state.team[Number(e.target.dataset.teamRole)].role = e.target.value;
+        if (e.target.dataset.teamPct !== undefined) {
+          state.team[Number(e.target.dataset.teamPct)].pct = Math.min(100, Math.max(0, Number(e.target.value) || 0));
+          const sum = state.team.reduce((s, m) => s + (Number(m.pct) || 0), 0);
+          document.getElementById("teamTotalPct").textContent = (sum / state.team.length).toFixed(0) + "%";
+        }
+        saveState();
+      });
+      document.getElementById("btnCopyTeamSlide").addEventListener("click", () => {
+        const txt = "DANH SÁCH PHÂN CÔNG NHÓM — HỆ THỐNG TƯỚI NƯỚC TỰ ĐỘNG\n" +
+          state.team.map((m, i) => `${i + 1}. ${m.name} | ${m.role} | Hoàn thành: ${m.pct}%`).join("\n");
+        copyText(txt, "📋 Đã copy bảng phân công dán vào Slide số 2!");
+      });
+      document.getElementById("cdioPhotoChecklist").addEventListener("change", e => {
+        if (e.target.dataset.photo) { state.photoDone[e.target.dataset.photo] = e.target.checked; saveState(); renderCdio(); }
+      });
+      document.getElementById("meetingList").addEventListener("change", e => {
+        if (e.target.dataset.mtPhoto !== undefined) { state.meetings[Number(e.target.dataset.mtPhoto)].photo = e.target.checked; saveState(); renderCdio(); }
+      });
+      document.getElementById("meetingList").addEventListener("input", e => {
+        if (e.target.dataset.mtDate !== undefined) state.meetings[Number(e.target.dataset.mtDate)].date = e.target.value;
+        if (e.target.dataset.mtTopic !== undefined) state.meetings[Number(e.target.dataset.mtTopic)].topic = e.target.value;
+        saveState();
+      });
+      document.getElementById("btnAddMeeting").addEventListener("click", () => {
+        state.meetings.push({ date: `Buổi ${state.meetings.length + 1}`, topic: "Nội dung họp nhóm...", photo: false });
+        saveState(); renderCdio();
+      });
+    }
+
+    function initUI() {
+      applyTheme();
+      document.getElementById("arduinoCodeBlock").textContent = ARDUINO_CODE;
+      renderGuide();
+      renderBom();
+      renderPinoutChecklist();
+      renderLab();
+      renderCdio();
+      recomputeSim();
+      activateTab(state.activeTab || "tab-guide");
+    }
+
+    bindEvents();
+    initUI();
+  })();
+  </script>
+</body>
+</html>
